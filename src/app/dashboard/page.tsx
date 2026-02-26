@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -18,17 +17,16 @@ import {
   ArrowRight,
   Zap,
   CheckCircle2,
-  Construction,
   Truck,
   Pizza
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useRoles } from "@/context/role-context";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 export default function OverviewPage() {
-  const { role, division } = useRoles();
+  const { role, division, getRoleTitle } = useRoles();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -40,43 +38,44 @@ export default function OverviewPage() {
   const isBoss = role === 'admin_boss';
   const isHOD = role === 'admin_head';
 
-  // Role-specific Command Hub Data
   const getCommandStats = () => {
     if (isBoss) {
       return [
-        { label: "Pending Approvals", value: "8", sub: "3 Critical HOD Requests", icon: Clock, color: "text-primary" },
-        { label: "Global Revenue", value: "₦12.4M", sub: "+12% vs last month", icon: DollarSign, color: "text-emerald-500" },
-        { label: "Active Incidents", value: "2", sub: "1 in Water, 1 in Games", icon: AlertTriangle, color: "text-red-500" },
+        { label: "Global Revenue", value: "₦12.4M", sub: "+12.5% Month-over-Month", icon: DollarSign, color: "text-emerald-500" },
+        { label: "Pending CapEx Requests", value: "8", sub: "Awaiting CEO Sign-off", icon: ShieldCheck, color: "text-primary" },
+        { label: "Active Incidents", value: "2", sub: "Critical Alerts in Games/Water", icon: AlertTriangle, color: "text-red-500" },
       ];
     }
     if (isHOD) {
       return [
-        { label: "Staff Requests", value: "5", sub: "Awaiting your decision", icon: Clock, color: "text-primary" },
-        { label: `${division} Revenue`, value: "₦1.2M", sub: "On track for target", icon: DollarSign, color: "text-emerald-500" },
-        { label: "Stock Alerts", value: "12", sub: "Items below threshold", icon: ShoppingBag, color: "text-orange-500" },
+        { label: "Division P&L", value: "₦1.8M", sub: "82% of Target Met", icon: TrendingUp, color: "text-primary" },
+        { label: "Staff Requests", value: "5", sub: "Operational Approvals Pending", icon: Clock, color: "text-accent" },
+        { label: "Low Stock Items", value: "12", sub: "Requires Immediate Order", icon: ShoppingBag, color: "text-orange-500" },
       ];
     }
     return [
-      { label: "Assigned Tasks", value: "4", sub: "Due by end of shift", icon: CheckCircle2, color: "text-primary" },
-      { label: "Active Orders", value: "12", sub: "3 in preparation", icon: ShoppingBag, color: "text-accent" },
-      { label: "Shift Time", value: "05:12", sub: "2h 48m remaining", icon: Clock, color: "text-muted-foreground" },
+      { label: "Open Tasks", value: "4", sub: "Due by End of Shift", icon: CheckCircle2, color: "text-primary" },
+      { label: "Live Tickets", value: "12", sub: "Avg wait time: 14m", icon: Pizza, color: "text-accent" },
+      { label: "Fleet Status", value: "3/5", sub: "Units currently on-route", icon: Truck, color: "text-muted-foreground" },
     ];
   };
 
   return (
     <div className="space-y-8 max-w-[1600px] mx-auto pb-20">
-      {/* Header & Smart Anomaly Detector */}
+      {/* Dynamic Command Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/5 pb-8">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary/80">Command Channel Active</span>
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <Badge className="bg-primary/20 text-primary border-primary/20 text-[9px] font-bold tracking-[0.2em] px-3">
+              AUTH LEVEL: {role.toUpperCase()}
+            </Badge>
+            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
           </div>
-          <h1 className="text-5xl font-bold text-white tracking-tighter mb-2">
-            {isBoss ? "Mission Control" : isHOD ? `Department: ${division}` : `Station: ${division} OPS`}
+          <h1 className="text-5xl font-bold text-white tracking-tighter">
+            {isBoss ? "Mission Control" : `${division.toUpperCase()} HUB`}
           </h1>
           <p className="text-muted-foreground font-medium italic">
-            {isBoss ? "Global oversight and capital authorization portal." : `Operational flow for the Orient ${division} division.`}
+            Signed in as <span className="text-primary font-bold not-italic">{getRoleTitle()}</span>
           </p>
         </div>
         <div className="flex items-center gap-4">
@@ -87,17 +86,17 @@ export default function OverviewPage() {
               onlineUsers: isBoss ? 892 : 12,
               lowStockAlerts: isBoss ? 12 : 2,
               recentActivityFeed: [
-                `New Order #9842 from ${isBoss ? 'Bakery' : division} Division`,
-                "Table #4 Reservation confirmed for Dining",
-                "Inventory Alert: Raspberry Velvet Cake below threshold",
-                "New User Signup: user_4291"
+                `New CapEx Request: VR Rig Replacement`,
+                `VIP Arrival: Chief Okoro in Dining`,
+                `Logistics Alert: Route #5 Delay`,
+                `Price Change Request: Sourdough Loaf`
               ]
             }}
           />
         </div>
       </div>
 
-      {/* Attention First: Command Hub Widgets */}
+      {/* Decision Support Widgets */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {getCommandStats().map((stat, idx) => (
           <motion.div
@@ -127,20 +126,19 @@ export default function OverviewPage() {
         ))}
       </div>
 
-      {/* Smart Scenario Grid */}
+      {/* Main Operations Matrix */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Main Performance View */}
         <Card className="lg:col-span-2 bg-slate-900/20 border-white/5 shadow-2xl backdrop-blur-md overflow-hidden flex flex-col">
           <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
             <div>
               <CardTitle className="text-xl font-bold text-white flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-primary" />
-                Operations Matrix
+                Performance Matrix
               </CardTitle>
-              <CardDescription>Visualizing efficiency and throughput</CardDescription>
+              <CardDescription>Cross-division throughput analytics</CardDescription>
             </div>
             <div className="flex gap-2">
-              <Badge variant="outline" className="bg-primary/10 border-primary/20 text-primary text-[10px] py-1">REAL-TIME</Badge>
+              <Badge variant="outline" className="bg-primary/10 border-primary/20 text-primary text-[10px] py-1">ENCRYPTED FEED</Badge>
             </div>
           </CardHeader>
           <CardContent className="flex-1 p-8 min-h-[400px]">
@@ -148,108 +146,75 @@ export default function OverviewPage() {
           </CardContent>
         </Card>
 
-        {/* Real-World Problem Solvers (Smart Cards) */}
+        {/* Real-World Action Center */}
         <div className="space-y-6">
-          <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/50 px-2">Decision Support</h4>
+          <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/50 px-2 font-code">Decision Engine</h4>
           
-          {/* Scenario 1: Bakery Waste Management */}
-          { (division === 'bakery' || isBoss) && (
-            <Card className="bg-orange-500/5 border-orange-500/10 hover:border-orange-500/30 transition-all">
-              <CardHeader className="p-4 pb-0">
-                <div className="flex items-center gap-2 text-orange-500 mb-1">
-                  <Zap className="w-4 h-4" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Inventory Optimization</span>
-                </div>
-                <CardTitle className="text-sm font-bold text-white">Cake Expiry Risk</CardTitle>
-              </CardHeader>
-              <CardContent className="p-4 space-y-3">
-                <p className="text-xs text-muted-foreground">"Raspberry Velvet Cake" stock (12) expires in 4 hours. Historical data suggests only 3 will sell.</p>
-                <Button className="w-full h-8 bg-orange-500/20 hover:bg-orange-500/30 text-orange-400 text-[10px] font-bold uppercase tracking-widest border border-orange-500/20">
-                  Trigger 30% Flash Sale Request
-                </Button>
-              </CardContent>
-            </Card>
-          )}
+          <Card className="bg-primary/5 border-primary/10 hover:border-primary/30 transition-all">
+            <CardHeader className="p-4 pb-0">
+              <div className="flex items-center gap-2 text-primary mb-1">
+                <ShieldCheck className="w-4 h-4" />
+                <span className="text-[10px] font-bold uppercase tracking-widest">VIP Alert</span>
+              </div>
+              <CardTitle className="text-sm font-bold text-white">Chief Okoro Arrival</CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 space-y-3">
+              <p className="text-xs text-muted-foreground">Arriving in 12 mins. Table #4 reservation conflict detected.</p>
+              <Button className="w-full h-8 bg-primary/20 hover:bg-primary/30 text-primary text-[10px] font-bold uppercase border border-primary/20">
+                Authorize Table Bump
+              </Button>
+            </CardContent>
+          </Card>
 
-          {/* Scenario 2: Water Logistics Delay */}
-          { (division === 'water' || isBoss) && (
-            <Card className="bg-blue-500/5 border-blue-500/10 hover:border-blue-500/30 transition-all">
-              <CardHeader className="p-4 pb-0">
-                <div className="flex items-center gap-2 text-blue-400 mb-1">
-                  <Truck className="w-4 h-4" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Logistics Alert</span>
-                </div>
-                <CardTitle className="text-sm font-bold text-white">Route #5 Delay</CardTitle>
-              </CardHeader>
-              <CardContent className="p-4 space-y-3">
-                <p className="text-xs text-muted-foreground">Driver Ahmed is stuck in heavy traffic on Lagos Bypass. 15 subscribers pending delivery.</p>
-                <div className="flex gap-2">
-                  <Button variant="outline" className="flex-1 h-8 text-[10px] font-bold border-white/10">Notify Customers</Button>
-                  <Button className="flex-1 h-8 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 text-[10px] font-bold uppercase border border-blue-500/20">
-                    Reassign Driver
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+          <Card className="bg-red-500/5 border-red-500/10 hover:border-red-500/30 transition-all">
+            <CardHeader className="p-4 pb-0">
+              <div className="flex items-center gap-2 text-red-500 mb-1">
+                <Zap className="w-4 h-4" />
+                <span className="text-[10px] font-bold uppercase tracking-widest">System Health</span>
+              </div>
+              <CardTitle className="text-sm font-bold text-white">VR Rig 04 Failure</CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 space-y-3">
+              <p className="text-xs text-muted-foreground">Rig 04 GPU thermal threshold exceeded. Maintenance required.</p>
+              <Button className="w-full h-8 bg-red-500/20 hover:bg-red-500/30 text-red-400 text-[10px] font-bold uppercase border border-red-500/20">
+                Log Repair Ticket
+              </Button>
+            </CardContent>
+          </Card>
 
-          {/* Scenario 3: Dining VIP Conflict */}
-          { (division === 'dining' || isBoss) && (
-            <Card className="bg-primary/5 border-primary/10 hover:border-primary/30 transition-all">
-              <CardHeader className="p-4 pb-0">
-                <div className="flex items-center gap-2 text-primary mb-1">
-                  <ShieldCheck className="w-4 h-4" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Guest Experience</span>
-                </div>
-                <CardTitle className="text-sm font-bold text-white">VIP Arrival: Chief Okoro</CardTitle>
-              </CardHeader>
-              <CardContent className="p-4 space-y-3">
-                <p className="text-xs text-muted-foreground">Arriving in 15 mins. Table #4 is currently occupied. Conflict detected.</p>
-                <Button className="w-full h-8 bg-primary/20 hover:bg-primary/30 text-primary text-[10px] font-bold uppercase tracking-widest border border-primary/20">
-                  Prep Lounge Overflow Area
-                </Button>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Scenario 4: Games Maintenance */}
-          { (division === 'games' || isBoss) && (
-            <Card className="bg-emerald-500/5 border-emerald-500/10 hover:border-emerald-500/30 transition-all">
-              <CardHeader className="p-4 pb-0">
-                <div className="flex items-center gap-2 text-emerald-500 mb-1">
-                  <Construction className="w-4 h-4" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Fleet Maintenance</span>
-                </div>
-                <CardTitle className="text-sm font-bold text-white">VR Rig Health: 04</CardTitle>
-              </CardHeader>
-              <CardContent className="p-4 space-y-3">
-                <p className="text-xs text-muted-foreground">Rig 04 has exceeded 50 operational hours since last sensor calibration.</p>
-                <Button className="w-full h-8 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 text-[10px] font-bold uppercase tracking-widest border border-emerald-500/20">
-                  Schedule Calibration
-                </Button>
-              </CardContent>
-            </Card>
-          )}
+          <Card className="bg-sky-500/5 border-sky-500/10 hover:border-sky-500/30 transition-all">
+            <CardHeader className="p-4 pb-0">
+              <div className="flex items-center gap-2 text-sky-400 mb-1">
+                <Truck className="w-4 h-4" />
+                <span className="text-[10px] font-bold uppercase tracking-widest">Water Logistics</span>
+              </div>
+              <CardTitle className="text-sm font-bold text-white">Fleet Route #5 Delay</CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 space-y-3">
+              <p className="text-xs text-muted-foreground">Ahmed is 20m behind schedule. 12 subscribers impacted.</p>
+              <Button className="w-full h-8 bg-sky-500/20 hover:bg-sky-500/30 text-sky-400 text-[10px] font-bold uppercase border border-sky-500/20">
+                Optimize Route #5
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </div>
 
-      {/* Activity Logs - Secondary focus */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-         <Card className="lg:col-span-3 bg-slate-900/40 border-white/5 shadow-2xl overflow-hidden flex flex-col backdrop-blur-md">
-          <CardHeader className="flex flex-row items-center justify-between p-6">
-            <div>
-              <CardTitle className="text-xl font-bold text-white">Live Operations Feed</CardTitle>
-              <CardDescription>Encrypted transactional activity across all nodes</CardDescription>
-            </div>
-            <Link href="/dashboard/analytics" className="text-[10px] font-bold text-primary uppercase tracking-widest flex items-center gap-2 hover:underline">
-              View All Logs <ArrowRight className="w-3 h-3" />
-            </Link>
-          </CardHeader>
-          <CardContent className="p-0 border-t border-white/5">
-            <ActivityFeed />
-          </CardContent>
-        </Card>
-      </div>
+      {/* Comprehensive Activity Log */}
+      <Card className="bg-slate-900/40 border-white/5 shadow-2xl overflow-hidden backdrop-blur-md">
+        <CardHeader className="flex flex-row items-center justify-between p-6">
+          <div>
+            <CardTitle className="text-xl font-bold text-white">Operational Activity</CardTitle>
+            <CardDescription>Cross-division event ledger</CardDescription>
+          </div>
+          <Link href="/dashboard/analytics" className="text-[10px] font-bold text-primary uppercase tracking-widest flex items-center gap-2 hover:underline">
+            View Analytics <ArrowRight className="w-3 h-3" />
+          </Link>
+        </CardHeader>
+        <CardContent className="p-0 border-t border-white/5">
+          <ActivityFeed />
+        </CardContent>
+      </Card>
     </div>
   );
 }
