@@ -1,12 +1,14 @@
+
 "use client";
 
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
-import { LayoutDashboard, ShoppingCart, Box, Users, BarChart3, Settings, ShieldCheck, Inbox, Droplets, Utensils, Gamepad2, Wine, ChefHat, Store } from "lucide-react";
+import { LayoutDashboard, ShoppingCart, Box, Users, BarChart3, Settings, ShieldCheck, Inbox, Droplets, Utensils, Gamepad2, Wine, ChefHat, Store, Bell } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { RoleProvider, useRoles } from "@/context/role-context";
 import { RoleSwitcher } from "@/components/dashboard/role-switcher";
 import { Toaster } from "@/components/ui/toaster";
+import { Badge } from "@/components/ui/badge";
 
 const divisionIcons: Record<string, any> = {
   bakery: ChefHat,
@@ -24,34 +26,34 @@ function SidebarNavigation() {
   const isBoss = role === 'admin_boss';
 
   const navItems = [
-    { icon: LayoutDashboard, label: "Mission Control", href: "/dashboard", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
-    { icon: Inbox, label: "Approval Center", href: "/dashboard/approvals", roles: ['admin_boss', 'admin_head'], badge: 3 },
-    { icon: ShoppingCart, label: "Orders", href: "/dashboard/orders", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
+    { icon: LayoutDashboard, label: "Command Hub", href: "/dashboard", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
+    { icon: Inbox, label: "Approvals", href: "/dashboard/approvals", roles: ['admin_boss', 'admin_head'], badge: isBoss ? 8 : 5 },
     { icon: Box, label: "Inventory", href: "/dashboard/inventory", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
-    { icon: Users, label: "User Relations", href: "/dashboard/users", roles: ['admin_boss', 'admin_head'] },
+    { icon: ShoppingCart, label: "Orders", href: "/dashboard/orders", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
+    { icon: Users, label: "Relations", href: "/dashboard/users", roles: ['admin_boss', 'admin_head'] },
     { icon: BarChart3, label: "Analytics", href: "/dashboard/analytics", roles: ['admin_boss', 'admin_head'] },
   ];
 
   const filteredNav = navItems.filter(item => item.roles.includes(role));
 
   return (
-    <Sidebar className="border-r border-white/5 shadow-2xl">
-      <SidebarHeader className="p-6">
-        <div className="flex items-center gap-3">
-          <div className="bg-primary p-1.5 rounded-lg shadow-lg shadow-primary/20">
-            <ShieldCheck className="w-6 h-6 text-primary-foreground" />
+    <Sidebar className="border-r border-white/5 shadow-2xl bg-slate-950/80 backdrop-blur-xl">
+      <SidebarHeader className="p-8">
+        <div className="flex items-center gap-4">
+          <div className="bg-primary p-2 rounded-xl shadow-2xl shadow-primary/30">
+            <ShieldCheck className="w-7 h-7 text-primary-foreground" />
           </div>
           <div>
-            <h1 className="text-sm font-bold tracking-tighter text-white font-headline uppercase">ORIENT</h1>
-            <p className="text-[10px] text-primary font-bold uppercase tracking-widest leading-none">
-              {role === 'admin_boss' ? 'Mission Control' : `${division} OPS`}
+            <h1 className="text-lg font-bold tracking-tighter text-white font-headline uppercase leading-none">ORIENT</h1>
+            <p className="text-[10px] text-primary font-bold uppercase tracking-[0.2em] mt-1">
+              Internal Ops
             </p>
           </div>
         </div>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="px-4">
         <SidebarGroup>
-          <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Command</SidebarGroupLabel>
+          <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.4em] text-muted-foreground/40 mb-2">Main Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {filteredNav.map((item) => (
@@ -60,13 +62,13 @@ function SidebarNavigation() {
                     asChild 
                     isActive={pathname === item.href}
                     tooltip={item.label}
-                    className="transition-all duration-200"
+                    className="h-11 transition-all duration-300 rounded-lg mb-1 data-[active=true]:bg-primary/10 data-[active=true]:text-primary"
                   >
-                    <Link href={item.href} className="flex items-center gap-3 px-4 py-2">
-                      <item.icon className="w-4 h-4" />
-                      <span className="font-medium">{item.label}</span>
+                    <Link href={item.href} className="flex items-center gap-4 px-4 py-2">
+                      <item.icon className={`w-4 h-4 ${pathname === item.href ? 'text-primary' : 'text-muted-foreground'}`} />
+                      <span className="font-bold text-xs uppercase tracking-widest">{item.label}</span>
                       {item.badge && (
-                        <span className="ml-auto bg-primary/20 text-primary text-[10px] px-1.5 py-0.5 rounded-full border border-primary/20">{item.badge}</span>
+                        <span className="ml-auto bg-primary text-primary-foreground text-[9px] font-bold px-1.5 py-0.5 rounded-full ring-4 ring-primary/10">{item.badge}</span>
                       )}
                     </Link>
                   </SidebarMenuButton>
@@ -77,18 +79,18 @@ function SidebarNavigation() {
         </SidebarGroup>
 
         {isBoss && (
-          <SidebarGroup>
-            <SidebarGroupLabel className="px-4 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Divisions</SidebarGroupLabel>
+          <SidebarGroup className="mt-8">
+            <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.4em] text-muted-foreground/40 mb-2">Global Nodes</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {['bakery', 'dining', 'games', 'lounge', 'market', 'water'].map((div) => {
                   const Icon = divisionIcons[div];
                   return (
                     <SidebarMenuItem key={div}>
-                      <SidebarMenuButton asChild tooltip={div}>
-                        <Link href={`/dashboard/inventory?division=${div}`} className="flex items-center gap-3 px-4 py-2 capitalize">
-                          <Icon className="w-4 h-4" />
-                          <span>{div}</span>
+                      <SidebarMenuButton asChild tooltip={div} className="h-10 rounded-lg hover:bg-white/5 transition-colors">
+                        <Link href={`/dashboard/inventory?division=${div}`} className="flex items-center gap-4 px-4 py-2 capitalize">
+                          <Icon className="w-4 h-4 text-muted-foreground/60" />
+                          <span className="text-[11px] font-medium tracking-wide">{div}</span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -107,26 +109,41 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <RoleProvider>
       <SidebarProvider>
-        <div className="flex min-h-screen w-full bg-background font-body">
+        <div className="flex min-h-screen w-full bg-slate-950 font-body">
           <SidebarNavigation />
           <SidebarInset className="flex-1 flex flex-col bg-slate-950 overflow-hidden">
-            <header className="h-16 flex items-center justify-between px-6 border-b border-white/5 bg-slate-950/50 backdrop-blur-md sticky top-0 z-10">
-              <div className="flex items-center gap-4">
-                <SidebarTrigger className="text-muted-foreground hover:text-white transition-colors" />
-                <div className="h-4 w-px bg-white/10" />
-                <h2 className="text-sm font-semibold text-white/90 uppercase tracking-widest">Command Center</h2>
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-full border border-white/5">
-                  <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-primary">Secure Channel</span>
+            <header className="h-20 flex items-center justify-between px-10 border-b border-white/5 bg-slate-950/40 backdrop-blur-md sticky top-0 z-50">
+              <div className="flex items-center gap-6">
+                <SidebarTrigger className="text-muted-foreground hover:text-white transition-colors h-10 w-10 border border-white/5 rounded-full" />
+                <div className="h-6 w-px bg-white/10" />
+                <div className="flex flex-col">
+                  <h2 className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-[0.3em] leading-none mb-1">Status</h2>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-white tracking-widest uppercase">System Nominal</span>
+                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  </div>
                 </div>
-                <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs shadow-lg shadow-primary/20">
-                  JD
+              </div>
+              <div className="flex items-center gap-6">
+                <div className="relative group cursor-pointer">
+                  <Bell className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                  <span className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full ring-4 ring-slate-950" />
+                </div>
+                <div className="h-8 w-px bg-white/10" />
+                <div className="flex items-center gap-4">
+                  <div className="flex flex-col items-end">
+                    <span className="text-xs font-bold text-white uppercase tracking-wider">John Doe</span>
+                    <span className="text-[9px] font-bold text-primary/80 uppercase tracking-widest">Active Session</span>
+                  </div>
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent text-primary-foreground flex items-center justify-center font-bold text-sm shadow-xl shadow-primary/20 border border-white/10">
+                    JD
+                  </div>
                 </div>
               </div>
             </header>
-            <main className="flex-1 p-6 overflow-y-auto overflow-x-hidden">
+            <main className="flex-1 p-10 overflow-y-auto overflow-x-hidden relative">
+              {/* Subtle background glow */}
+              <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-10" />
               {children}
             </main>
             <RoleSwitcher />

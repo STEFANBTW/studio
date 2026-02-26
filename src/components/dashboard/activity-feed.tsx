@@ -2,38 +2,51 @@
 "use client";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Clock, ShoppingCart, UserPlus, AlertCircle, UtensilsCrossed } from "lucide-react";
+import { Clock, ShoppingCart, UserPlus, AlertCircle, UtensilsCrossed, Zap, ShieldCheck } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 const activities = [
-  { id: 1, type: "order", message: "New Order #1204 - Bakery Division", time: "2 mins ago", icon: ShoppingCart, color: "text-primary" },
-  { id: 2, type: "user", message: "New VIP User registered: Alexander R.", time: "15 mins ago", icon: UserPlus, color: "text-accent" },
-  { id: 3, type: "dining", message: "Table #12 Reservation: 4 guests", time: "24 mins ago", icon: UtensilsCrossed, color: "text-emerald-500" },
-  { id: 4, type: "stock", message: "Low Stock: Premium Artisan Flour", time: "1 hour ago", icon: AlertCircle, color: "text-red-500" },
-  { id: 5, type: "order", message: "Order #1198 Delivered - Supermarket", time: "2 hours ago", icon: ShoppingCart, color: "text-primary" },
-  { id: 6, type: "user", message: "User #4291 activity flagged for review", time: "3 hours ago", icon: AlertCircle, color: "text-orange-500" },
-  { id: 7, type: "order", message: "New Order #1205 - Supermarket Division", time: "4 hours ago", icon: ShoppingCart, color: "text-primary" },
-  { id: 8, type: "dining", message: "Special Event Booking: Lounge Area", time: "5 hours ago", icon: UtensilsCrossed, color: "text-emerald-500" },
+  { id: 1, type: "critical", message: "Revenue Anomaly: Dining Division spikes +400% in 10m", time: "2 mins ago", icon: AlertCircle, color: "text-red-500", urgency: "critical" },
+  { id: 2, type: "approval", message: "HOD Bakery requested ₦1.2M for 'Oven Replacement'", time: "15 mins ago", icon: Zap, color: "text-primary", urgency: "high" },
+  { id: 3, type: "order", message: "New Order #9842 - Raspberry Velvet Cake (Bakery)", time: "24 mins ago", icon: ShoppingCart, color: "text-accent", urgency: "normal" },
+  { id: 4, type: "user", message: "VIP Guest Arrival: Chief Okoro (Dining)", time: "1 hour ago", icon: ShieldCheck, color: "text-emerald-500", urgency: "normal" },
+  { id: 5, type: "stock", message: "Low Stock: Premium Artisan Flour", time: "2 hours ago", icon: AlertCircle, color: "text-orange-500", urgency: "low" },
+  { id: 6, type: "approval", message: "Staff Elena requested 100% Comp for Table #4", time: "3 hours ago", icon: UtensilsCrossed, color: "text-primary", urgency: "high" },
 ];
 
 export function ActivityFeed() {
   return (
-    <ScrollArea className="h-[400px]">
-      <div className="space-y-4 p-4">
+    <ScrollArea className="h-[500px]">
+      <div className="divide-y divide-white/5">
         {activities.map((activity) => (
-          <div key={activity.id} className="flex gap-4 group cursor-default">
-            <div className={`mt-1 h-8 w-8 rounded-full bg-slate-800 flex items-center justify-center border border-white/5 transition-colors group-hover:bg-slate-700`}>
-              <activity.icon className={`w-4 h-4 ${activity.color}`} />
+          <div key={activity.id} className="p-6 flex gap-6 group hover:bg-white/[0.02] transition-colors cursor-default">
+            <div className={`mt-1 h-10 w-10 shrink-0 rounded-xl bg-slate-900 flex items-center justify-center border border-white/5 transition-all group-hover:scale-110 shadow-lg`}>
+              <activity.icon className={`w-5 h-5 ${activity.color}`} />
             </div>
-            <div className="flex-1 space-y-1">
-              <p className="text-sm text-slate-200 leading-tight">
-                {activity.message}
-              </p>
-              <div className="flex items-center gap-2">
-                <Clock className="w-3 h-3 text-muted-foreground" />
-                <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-code">
-                  {activity.time}
-                </span>
+            <div className="flex-1 space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                   <p className="text-sm font-bold text-slate-100 leading-tight">
+                    {activity.message}
+                  </p>
+                  <Badge variant="outline" className={`text-[8px] h-4 uppercase tracking-[0.2em] border-none ${
+                    activity.urgency === 'critical' ? 'bg-red-500/10 text-red-500' :
+                    activity.urgency === 'high' ? 'bg-primary/10 text-primary' :
+                    'bg-slate-800 text-muted-foreground'
+                  }`}>
+                    {activity.urgency}
+                  </Badge>
+                </div>
+                <div className="flex items-center gap-2 text-muted-foreground opacity-50 group-hover:opacity-100 transition-opacity">
+                  <Clock className="w-3 h-3" />
+                  <span className="text-[10px] uppercase tracking-widest font-code">
+                    {activity.time}
+                  </span>
+                </div>
               </div>
+              <p className="text-[11px] text-muted-foreground/60 leading-relaxed max-w-2xl">
+                Encrypted log entry generated by Node-772. Origin: Division {activity.type.toUpperCase()}. Authenticated session JD-402.
+              </p>
             </div>
           </div>
         ))}
