@@ -1,43 +1,38 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 260 10% 6%;
+    --background: 222 47% 4%;
     --foreground: 0 0% 98%;
-    --card: 260 10% 8%;
+    --card: 222 47% 6%;
     --card-foreground: 0 0% 98%;
-    --popover: 260 10% 6%;
+    --popover: 222 47% 4%;
     --popover-foreground: 0 0% 98%;
-    --primary: 264 76% 60%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 260 10% 15%;
+    /* Premium Gold Accent */
+    --primary: 43 74% 53%;
+    --primary-foreground: 222 47% 4%;
+    --secondary: 222 47% 12%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 260 10% 15%;
-    --muted-foreground: 260 5% 65%;
-    --accent: 228 100% 75%;
-    --accent-foreground: 260 10% 6%;
-    --destructive: 0 76% 60%;
+    --muted: 222 47% 12%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 43 74% 70%;
+    --accent-foreground: 222 47% 4%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --border: 260 10% 15%;
-    --input: 260 10% 15%;
-    --ring: 264 76% 60%;
-    --chart-1: 264 76% 60%;
-    --chart-2: 228 100% 75%;
-    --chart-3: 142 76% 60%;
-    --chart-4: 38 92% 50%;
-    --chart-5: 0 76% 60%;
-    --radius: 0.5rem;
-    --sidebar-background: 260 10% 4%;
-    --sidebar-foreground: 260 5% 85%;
-    --sidebar-primary: 264 76% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 260 10% 12%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 260 10% 10%;
-    --sidebar-ring: 264 76% 60%;
+    --border: 222 47% 12%;
+    --input: 222 47% 12%;
+    --ring: 43 74% 53%;
+    --radius: 0.75rem;
+    --sidebar-background: 222 47% 3%;
+    --sidebar-foreground: 215 20% 85%;
+    --sidebar-primary: 43 74% 53%;
+    --sidebar-primary-foreground: 222 47% 4%;
+    --sidebar-accent: 222 47% 10%;
+    --sidebar-accent-foreground: 43 74% 53%;
+    --sidebar-border: 222 47% 10%;
+    --sidebar-ring: 43 74% 53%;
   }
 }
 
@@ -53,4 +48,22 @@
 
 .font-code {
   font-family: 'Source Code Pro', monospace;
+}
+
+.gold-glow {
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+}
+
+.gold-text-shimmer {
+  background: linear-gradient(to right, #d4af37, #f4d03f, #d4af37);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 200% auto;
+  animation: shimmer 4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: 200% center;
+  }
 }
