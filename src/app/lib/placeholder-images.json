@@ -1,0 +1,23 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "bakery-item",
+      "description": "Luxury artisan croissant",
+      "imageUrl": "https://picsum.photos/seed/bakery1/400/300",
+      "imageHint": "artisan bakery"
+    },
+    {
+      "id": "supermarket-item",
+      "description": "Premium organic wine",
+      "imageUrl": "https://picsum.photos/seed/market1/400/300",
+      "imageHint": "luxury grocery"
+    },
+    {
+      "id": "dining-item",
+      "description": "Fine dining steak frites",
+      "imageUrl": "https://picsum.photos/seed/dining1/400/300",
+      "imageHint": "fine dining"
+    }
+  ]
+}
