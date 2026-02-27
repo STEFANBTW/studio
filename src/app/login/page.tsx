@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -8,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { ShieldCheck, Loader2, LogIn, ShieldAlert, LogOut, Info, AlertCircle } from "lucide-react";
+import { ShieldCheck, Loader2, LogIn, ShieldAlert, LogOut, Info, AlertCircle, Key } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
@@ -44,10 +43,10 @@ export default function LoginPage() {
       console.error("Login attempt failed:", error.code);
       let message = "Check your credentials and try again.";
       
-      // Firebase specific error mapping
       switch (error.code) {
         case 'auth/user-not-found':
-          message = "Account not found. You must use the 'Request Enrollment' link below to register this email first.";
+        case 'auth/invalid-credential':
+          message = "No record of this personnel. You must 'Sign Up' with these credentials first to enroll in the system.";
           break;
         case 'auth/wrong-password':
           message = "Invalid passphrase. Please verify your security key.";
@@ -56,7 +55,7 @@ export default function LoginPage() {
           message = "The email address provided is not a valid Orient internal format.";
           break;
         case 'auth/too-many-requests':
-          message = "Too many failed attempts. Security lockout active. Please try again later.";
+          message = "Security lockout active. Too many failed attempts.";
           break;
         default:
           message = error.message || "An unexpected authentication error occurred.";
@@ -77,7 +76,6 @@ export default function LoginPage() {
     await signOut(auth);
   };
 
-  // State: Authenticated but awaiting Boss clearance
   if (user && profile?.status === 'pending') {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6 overflow-hidden relative font-body">
@@ -97,8 +95,18 @@ export default function LoginPage() {
             </CardHeader>
             <CardContent className="space-y-6 text-center">
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Your credentials have been verified, but your division clearance is still awaiting **Boss Authorization**. You will be able to access the dashboard once approved by an executive.
+                Identity verified for <span className="text-white font-bold">{user.email}</span>. Your division clearance is currently awaiting <span className="text-primary font-bold">Executive Authorization</span>.
               </p>
+              <div className="p-4 bg-slate-950/50 border border-white/5 rounded-lg text-left">
+                <p className="text-[10px] text-muted-foreground uppercase font-bold mb-2 flex items-center gap-2">
+                  <Key className="w-3 h-3 text-primary" /> Next Steps:
+                </p>
+                <p className="text-[10px] text-white leading-tight uppercase tracking-widest">
+                  1. Log in as a Boss (e.g. boss1@orient.com)<br/>
+                  2. Navigate to "Approvals"<br/>
+                  3. Grant access to your staff account
+                </p>
+              </div>
               <Button onClick={handleSignOut} variant="outline" className="w-full border-white/10 text-xs font-bold uppercase tracking-widest gap-2 h-12">
                 <LogOut className="w-4 h-4" />
                 Return to Login
@@ -133,11 +141,22 @@ export default function LoginPage() {
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
+            <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl">
+              <div className="flex gap-3">
+                <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[10px] text-amber-500 font-bold uppercase tracking-widest leading-normal">
+                    Bootstrap Note: All personnel must use the "Enrollment" page first. Credentials are only valid after account creation.
+                  </p>
+                </div>
+              </div>
+            </div>
+
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
                 <Input 
                   type="email" 
-                  placeholder="name@orient.com" 
+                  placeholder="Personnel Email" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/30"
@@ -168,22 +187,13 @@ export default function LoginPage() {
               </Button>
             </form>
             
-            <div className="pt-6 border-t border-white/5 space-y-4">
-              <div className="flex items-start gap-3 p-4 bg-white/5 rounded-xl border border-white/5">
-                <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                <div className="text-[10px] text-muted-foreground leading-relaxed uppercase tracking-[0.1em]">
-                  <span className="text-white font-bold">Important:</span> To use the pre-defined credentials (e.g., boss1@orient.com), you must **Sign Up** with them first to enroll them into the system.
-                </div>
-              </div>
-              
-              <div className="text-center">
-                <p className="text-xs text-muted-foreground uppercase tracking-widest">
-                  First time?{" "}
-                  <Link href="/signup" className="text-primary font-bold hover:underline">
-                    Request Enrollment
-                  </Link>
-                </p>
-              </div>
+            <div className="pt-6 border-t border-white/5 space-y-4 text-center">
+              <p className="text-xs text-muted-foreground uppercase tracking-widest">
+                Need to enroll?{" "}
+                <Link href="/signup" className="text-primary font-bold hover:underline">
+                  Request Access
+                </Link>
+              </p>
             </div>
           </CardContent>
         </Card>
