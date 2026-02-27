@@ -20,18 +20,20 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<UserRole>('admin_boss');
   const [division, setDivision] = useState<DivisionId>('global');
 
+  // Logic to determine if a user can execute an action or must request approval
   const canExecute = (sensitivity: 'low' | 'high') => {
-    // Boss can execute anything
+    // Boss (CEO) has absolute authority
     if (role === 'admin_boss') return true;
     
-    // HOD can execute division tasks, but high sensitivity requires Boss approval in a real flow
-    // For this prototype, HOD has full control within division, Staff is gated
-    if (role === 'admin_head') return true; 
+    // HODs have authority over low-sensitivity division tasks. 
+    // High-sensitivity tasks (like price changes) must be requested from the Boss.
+    if (role === 'admin_head') {
+      return sensitivity === 'low';
+    }
     
-    // Staff can only execute low sensitivity tasks
-    if (role === 'admin_staff') return sensitivity === 'low';
-    
-    return false;
+    // Staff can only execute non-sensitive daily tasks.
+    // Anything marked 'low' or 'high' sensitivity usually requires HOD/Boss review.
+    return false; 
   };
 
   const getRoleTitle = () => {
