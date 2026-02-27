@@ -10,10 +10,10 @@ import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
 
 const fadeInUp = {
-  initial: { opacity: 0, y: 20 },
+  initial: { opacity: 0, y: 40 },
   whileInView: { opacity: 1, y: 0 },
   viewport: { once: true, margin: "-50px" },
-  transition: { duration: 0.5, ease: "easeOut" }
+  transition: { duration: 1.2, ease: [0.22, 1, 0.36, 1] }
 };
 
 const initialOrders = [
@@ -56,7 +56,7 @@ export default function OrdersPage() {
 
       <motion.div 
         {...fadeInUp}
-        transition={{ delay: 0.1 }}
+        transition={{ ...fadeInUp.transition, delay: 0.3 }}
         className="flex items-center justify-between gap-4 bg-slate-900/50 p-4 rounded-xl border border-white/5"
       >
         <div className="relative flex-1 max-w-md">
@@ -78,7 +78,7 @@ export default function OrdersPage() {
 
       <motion.div 
         {...fadeInUp}
-        transition={{ delay: 0.2 }}
+        transition={{ ...fadeInUp.transition, delay: 0.6 }}
         className="bg-slate-900/50 border border-white/5 rounded-xl overflow-hidden shadow-2xl"
       >
         <Table>

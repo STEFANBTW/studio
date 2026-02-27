@@ -11,10 +11,10 @@ import { format } from "date-fns";
 import { motion } from "framer-motion";
 
 const fadeInUp = {
-  initial: { opacity: 0, y: 20 },
+  initial: { opacity: 0, y: 40 },
   whileInView: { opacity: 1, y: 0 },
   viewport: { once: true, margin: "-50px" },
-  transition: { duration: 0.5, ease: "easeOut" }
+  transition: { duration: 1.2, ease: [0.22, 1, 0.36, 1] }
 };
 
 export default function ApprovalsPage() {
@@ -43,7 +43,7 @@ export default function ApprovalsPage() {
 
       <motion.div 
         {...fadeInUp}
-        transition={{ delay: 0.1 }}
+        transition={{ ...fadeInUp.transition, delay: 0.3 }}
         className="grid grid-cols-1 gap-4"
       >
         {filteredRequests.length > 0 ? (

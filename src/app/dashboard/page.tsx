@@ -26,10 +26,10 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 const fadeInUp = {
-  initial: { opacity: 0, y: 20 },
+  initial: { opacity: 0, y: 40 },
   whileInView: { opacity: 1, y: 0 },
   viewport: { once: true, margin: "-50px" },
-  transition: { duration: 0.5, ease: "easeOut" }
+  transition: { duration: 1.2, ease: [0.22, 1, 0.36, 1] }
 };
 
 export default function OverviewPage() {
@@ -112,7 +112,7 @@ export default function OverviewPage() {
           <motion.div
             key={stat.label}
             {...fadeInUp}
-            transition={{ delay: idx * 0.1, duration: 0.5 }}
+            transition={{ delay: idx * 0.2, duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
           >
             <Card className="bg-slate-900/40 border-white/5 gold-glow overflow-hidden relative backdrop-blur-xl group hover:border-primary/20 transition-all duration-500">
               <div className="p-6">
@@ -140,6 +140,7 @@ export default function OverviewPage() {
         <motion.div 
           className="lg:col-span-2"
           {...fadeInUp}
+          transition={{ ...fadeInUp.transition, delay: 0.4 }}
         >
           <Card className="bg-slate-900/20 border-white/5 shadow-2xl backdrop-blur-md overflow-hidden flex flex-col h-full">
             <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
@@ -164,12 +165,13 @@ export default function OverviewPage() {
         <div className="space-y-6">
           <motion.h4 
             {...fadeInUp}
+            transition={{ ...fadeInUp.transition, delay: 0.6 }}
             className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/50 px-2 font-code"
           >
             Decision Engine
           </motion.h4>
           
-          <motion.div {...fadeInUp} transition={{ delay: 0.1 }}>
+          <motion.div {...fadeInUp} transition={{ ...fadeInUp.transition, delay: 0.7 }}>
             <Card className="bg-primary/5 border-primary/10 hover:border-primary/30 transition-all">
               <CardHeader className="p-4 pb-0">
                 <div className="flex items-center gap-2 text-primary mb-1">
@@ -187,7 +189,7 @@ export default function OverviewPage() {
             </Card>
           </motion.div>
 
-          <motion.div {...fadeInUp} transition={{ delay: 0.2 }}>
+          <motion.div {...fadeInUp} transition={{ ...fadeInUp.transition, delay: 0.8 }}>
             <Card className="bg-red-500/5 border-red-500/10 hover:border-red-500/30 transition-all">
               <CardHeader className="p-4 pb-0">
                 <div className="flex items-center gap-2 text-red-500 mb-1">
@@ -205,7 +207,7 @@ export default function OverviewPage() {
             </Card>
           </motion.div>
 
-          <motion.div {...fadeInUp} transition={{ delay: 0.3 }}>
+          <motion.div {...fadeInUp} transition={{ ...fadeInUp.transition, delay: 0.9 }}>
             <Card className="bg-sky-500/5 border-sky-500/10 hover:border-sky-500/30 transition-all">
               <CardHeader className="p-4 pb-0">
                 <div className="flex items-center gap-2 text-sky-400 mb-1">
@@ -226,7 +228,7 @@ export default function OverviewPage() {
       </div>
 
       {/* Comprehensive Activity Log */}
-      <motion.div {...fadeInUp}>
+      <motion.div {...fadeInUp} transition={{ ...fadeInUp.transition, delay: 1.0 }}>
         <Card className="bg-slate-900/40 border-white/5 shadow-2xl overflow-hidden backdrop-blur-md">
           <CardHeader className="flex flex-row items-center justify-between p-6">
             <div>

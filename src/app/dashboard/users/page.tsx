@@ -10,10 +10,10 @@ import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
 
 const fadeInUp = {
-  initial: { opacity: 0, y: 20 },
+  initial: { opacity: 0, y: 40 },
   whileInView: { opacity: 1, y: 0 },
   viewport: { once: true, margin: "-50px" },
-  transition: { duration: 0.5, ease: "easeOut" }
+  transition: { duration: 1.2, ease: [0.22, 1, 0.36, 1] }
 };
 
 const initialUsers = [
@@ -55,7 +55,7 @@ export default function UsersPage() {
 
       <motion.div 
         {...fadeInUp}
-        transition={{ delay: 0.1 }}
+        transition={{ ...fadeInUp.transition, delay: 0.4 }}
         className="bg-slate-900/50 border border-white/5 rounded-xl overflow-hidden shadow-2xl"
       >
         <div className="p-4 border-b border-white/5 bg-slate-950/30">

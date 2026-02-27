@@ -11,10 +11,10 @@ import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
 
 const fadeInUp = {
-  initial: { opacity: 0, y: 20 },
+  initial: { opacity: 0, y: 40 },
   whileInView: { opacity: 1, y: 0 },
   viewport: { once: true, margin: "-50px" },
-  transition: { duration: 0.5, ease: "easeOut" }
+  transition: { duration: 1.2, ease: [0.22, 1, 0.36, 1] }
 };
 
 export default function InventoryPage() {
@@ -43,7 +43,7 @@ export default function InventoryPage() {
       </motion.div>
 
       {/* Division Specific Special Modules */}
-      <motion.div {...fadeInUp} transition={{ delay: 0.1 }}>
+      <motion.div {...fadeInUp} transition={{ ...fadeInUp.transition, delay: 0.3 }}>
         {division === 'games' && <GamesModule />}
         {division === 'water' && <WaterModule />}
         {division === 'bakery' && <BakeryModule />}
@@ -52,7 +52,7 @@ export default function InventoryPage() {
       {/* Standard Product Table */}
       <motion.div 
         {...fadeInUp}
-        transition={{ delay: 0.2 }}
+        transition={{ ...fadeInUp.transition, delay: 0.6 }}
         className="bg-slate-900/40 border border-white/5 rounded-2xl overflow-hidden backdrop-blur-xl"
       >
         <div className="p-6 border-b border-white/5 bg-slate-950/40 flex items-center justify-between">
