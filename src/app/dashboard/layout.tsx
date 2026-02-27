@@ -4,7 +4,7 @@ import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarMenu, S
 import { LayoutDashboard, ShoppingCart, Box, Users, BarChart3, ShieldCheck, Inbox, Droplets, Utensils, Gamepad2, Wine, ChefHat, Store, Bell, LogOut, Settings, LogIn } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { RoleProvider, useRoles } from "@/context/role-context";
+import { useRoles } from "@/context/role-context";
 import { Toaster } from "@/components/ui/toaster";
 import { useAuth } from "@/firebase";
 import { signOut } from "firebase/auth";
@@ -144,45 +144,43 @@ function SidebarNavigation() {
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <RoleProvider>
-      <SidebarProvider>
-        <div className="flex min-h-screen w-full bg-slate-950 font-body">
-          <SidebarNavigation />
-          <SidebarInset className="flex-1 flex flex-col bg-slate-950 overflow-hidden">
-            <header className="h-20 flex items-center justify-between px-10 border-b border-white/5 bg-slate-950/40 backdrop-blur-md sticky top-0 z-50">
-              <div className="flex items-center gap-6">
-                <SidebarTrigger className="text-muted-foreground hover:text-white transition-colors h-10 w-10 border border-white/5 rounded-full" />
-                <div className="h-6 w-px bg-white/10" />
-                <div className="flex flex-col">
-                  <h2 className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-[0.3em] leading-none mb-1 text-white">Status</h2>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-white tracking-widest uppercase">System Nominal</span>
-                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  </div>
+    <SidebarProvider>
+      <div className="flex min-h-screen w-full bg-slate-950 font-body">
+        <SidebarNavigation />
+        <SidebarInset className="flex-1 flex flex-col bg-slate-950 overflow-hidden">
+          <header className="h-20 flex items-center justify-between px-10 border-b border-white/5 bg-slate-950/40 backdrop-blur-md sticky top-0 z-50">
+            <div className="flex items-center gap-6">
+              <SidebarTrigger className="text-muted-foreground hover:text-white transition-colors h-10 w-10 border border-white/5 rounded-full" />
+              <div className="h-6 w-px bg-white/10" />
+              <div className="flex flex-col">
+                <h2 className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-[0.3em] leading-none mb-1 text-white">Status</h2>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-white tracking-widest uppercase">System Nominal</span>
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 </div>
               </div>
-              <div className="flex items-center gap-6">
-                <Link href="/login" className="flex items-center gap-2 group p-2 rounded-lg hover:bg-white/5 transition-colors">
-                  <LogIn className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-hover:text-primary transition-colors hidden md:block">Login Portal</span>
-                </Link>
-                <div className="h-8 w-px bg-white/10" />
-                <div className="relative group cursor-pointer">
-                  <Bell className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
-                  <span className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full ring-4 ring-slate-950" />
-                </div>
-                <div className="h-8 w-px bg-white/10" />
-                <UserProfileMenu />
+            </div>
+            <div className="flex items-center gap-6">
+              <Link href="/login" className="flex items-center gap-2 group p-2 rounded-lg hover:bg-white/5 transition-colors">
+                <LogIn className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-hover:text-primary transition-colors hidden md:block">Login Portal</span>
+              </Link>
+              <div className="h-8 w-px bg-white/10" />
+              <div className="relative group cursor-pointer">
+                <Bell className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                <span className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full ring-4 ring-slate-950" />
               </div>
-            </header>
-            <main className="flex-1 p-10 overflow-y-auto overflow-x-hidden relative">
-              <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-10" />
-              {children}
-            </main>
-            <Toaster />
-          </SidebarInset>
-        </div>
-      </SidebarProvider>
-    </RoleProvider>
+              <div className="h-8 w-px bg-white/10" />
+              <UserProfileMenu />
+            </div>
+          </header>
+          <main className="flex-1 p-10 overflow-y-auto overflow-x-hidden relative">
+            <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-10" />
+            {children}
+          </main>
+          <Toaster />
+        </SidebarInset>
+      </div>
+    </SidebarProvider>
   );
 }

@@ -1,6 +1,7 @@
 import type {Metadata} from 'next';
 import './globals.css';
 import { FirebaseClientProvider } from '@/firebase';
+import { RoleProvider } from '@/context/role-context';
 
 export const metadata: Metadata = {
   title: 'Orient Command Center',
@@ -19,9 +20,14 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
-      <body className="font-body antialiased bg-slate-950 text-slate-50 min-h-screen overflow-x-hidden">
+      <body 
+        className="font-body antialiased bg-slate-950 text-slate-50 min-h-screen overflow-x-hidden"
+        suppressHydrationWarning
+      >
         <FirebaseClientProvider>
-          {children}
+          <RoleProvider>
+            {children}
+          </RoleProvider>
         </FirebaseClientProvider>
       </body>
     </html>
