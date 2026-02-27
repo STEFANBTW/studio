@@ -8,6 +8,14 @@ import { ActionGuard } from "@/components/dashboard/action-guard";
 import { GamesModule, WaterModule, BakeryModule } from "@/components/dashboard/division-modules";
 import { Box, Package, ShieldCheck, TrendingUp, Filter, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { motion } from "framer-motion";
+
+const fadeInUp = {
+  initial: { opacity: 0, y: 20 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-50px" },
+  transition: { duration: 0.5, ease: "easeOut" }
+};
 
 export default function InventoryPage() {
   const { division, role } = useRoles();
@@ -16,11 +24,12 @@ export default function InventoryPage() {
     division === 'global' ? true : p.division === division
   );
 
-  const isBoss = role === 'admin_boss';
-
   return (
     <div className="space-y-8 max-w-[1400px] mx-auto pb-20">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <motion.div 
+        {...fadeInUp}
+        className="flex flex-col md:flex-row md:items-center justify-between gap-6"
+      >
         <div>
           <h1 className="text-4xl font-bold text-white tracking-tighter">Inventory Master</h1>
           <p className="text-muted-foreground mt-1 font-medium italic">
@@ -31,15 +40,21 @@ export default function InventoryPage() {
           <ActionGuard sensitivity="high" actionLabel="Bulk Price Update" variant="outline" />
           <ActionGuard sensitivity="low" actionLabel="Add SKU" />
         </div>
-      </div>
+      </motion.div>
 
       {/* Division Specific Special Modules */}
-      {division === 'games' && <GamesModule />}
-      {division === 'water' && <WaterModule />}
-      {division === 'bakery' && <BakeryModule />}
+      <motion.div {...fadeInUp} transition={{ delay: 0.1 }}>
+        {division === 'games' && <GamesModule />}
+        {division === 'water' && <WaterModule />}
+        {division === 'bakery' && <BakeryModule />}
+      </motion.div>
 
       {/* Standard Product Table */}
-      <div className="bg-slate-900/40 border border-white/5 rounded-2xl overflow-hidden backdrop-blur-xl">
+      <motion.div 
+        {...fadeInUp}
+        transition={{ delay: 0.2 }}
+        className="bg-slate-900/40 border border-white/5 rounded-2xl overflow-hidden backdrop-blur-xl"
+      >
         <div className="p-6 border-b border-white/5 bg-slate-950/40 flex items-center justify-between">
           <div className="relative max-w-sm w-full">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -66,8 +81,11 @@ export default function InventoryPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredProducts.map((product) => (
-              <TableRow key={product.id} className="border-white/5 hover:bg-white/[0.02] transition-colors">
+            {filteredProducts.map((product, idx) => (
+              <TableRow 
+                key={product.id} 
+                className="border-white/5 hover:bg-white/[0.02] transition-colors"
+              >
                 <TableCell className="font-code font-bold text-white">{product.id}</TableCell>
                 <TableCell className="font-bold text-white">{product.name}</TableCell>
                 <TableCell>
@@ -98,7 +116,7 @@ export default function InventoryPage() {
             ))}
           </TableBody>
         </Table>
-      </div>
+      </motion.div>
     </div>
   );
 }

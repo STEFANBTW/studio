@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -8,6 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Search, UserMinus, Mail, MapPin, ExternalLink, ShieldAlert } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { motion } from "framer-motion";
+
+const fadeInUp = {
+  initial: { opacity: 0, y: 20 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-50px" },
+  transition: { duration: 0.5, ease: "easeOut" }
+};
 
 const initialUsers = [
   { id: "USR-001", name: "Alexander Wright", email: "alex.w@luxury.com", badge: "VIP", status: "Active", joined: "2023-11-12", avatar: "AW" },
@@ -28,7 +35,10 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <motion.div 
+        {...fadeInUp}
+        className="flex flex-col md:flex-row md:items-center justify-between gap-4"
+      >
         <div>
           <h1 className="text-3xl font-bold text-white tracking-tight">User Relations</h1>
           <p className="text-muted-foreground mt-1 font-code text-xs uppercase tracking-wider">CRM & Access Control</p>
@@ -41,9 +51,13 @@ export default function UsersPage() {
             Invite Moderator
           </Button>
         </div>
-      </div>
+      </motion.div>
 
-      <div className="bg-slate-900/50 border border-white/5 rounded-xl overflow-hidden shadow-2xl">
+      <motion.div 
+        {...fadeInUp}
+        transition={{ delay: 0.1 }}
+        className="bg-slate-900/50 border border-white/5 rounded-xl overflow-hidden shadow-2xl"
+      >
         <div className="p-4 border-b border-white/5 bg-slate-950/30">
           <div className="relative max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -121,7 +135,7 @@ export default function UsersPage() {
             ))}
           </TableBody>
         </Table>
-      </div>
+      </motion.div>
     </div>
   );
 }

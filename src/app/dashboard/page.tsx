@@ -25,6 +25,13 @@ import { useRoles } from "@/context/role-context";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
+const fadeInUp = {
+  initial: { opacity: 0, y: 20 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-50px" },
+  transition: { duration: 0.5, ease: "easeOut" }
+};
+
 export default function OverviewPage() {
   const { role, division, getRoleTitle } = useRoles();
   const [mounted, setMounted] = useState(false);
@@ -63,7 +70,10 @@ export default function OverviewPage() {
   return (
     <div className="space-y-8 max-w-[1600px] mx-auto pb-20">
       {/* Dynamic Command Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/5 pb-8">
+      <motion.div 
+        {...fadeInUp}
+        className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/5 pb-8"
+      >
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Badge className="bg-primary/20 text-primary border-primary/20 text-[9px] font-bold tracking-[0.2em] px-3">
@@ -94,16 +104,15 @@ export default function OverviewPage() {
             }}
           />
         </div>
-      </div>
+      </motion.div>
 
       {/* Decision Support Widgets */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {getCommandStats().map((stat, idx) => (
           <motion.div
             key={stat.label}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.1 }}
+            {...fadeInUp}
+            transition={{ delay: idx * 0.1, duration: 0.5 }}
           >
             <Card className="bg-slate-900/40 border-white/5 gold-glow overflow-hidden relative backdrop-blur-xl group hover:border-primary/20 transition-all duration-500">
               <div className="p-6">
@@ -128,93 +137,111 @@ export default function OverviewPage() {
 
       {/* Main Operations Matrix */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-2 bg-slate-900/20 border-white/5 shadow-2xl backdrop-blur-md overflow-hidden flex flex-col">
-          <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
-            <div>
-              <CardTitle className="text-xl font-bold text-white flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-primary" />
-                Performance Matrix
-              </CardTitle>
-              <CardDescription>Cross-division throughput analytics</CardDescription>
-            </div>
-            <div className="flex gap-2">
-              <Badge variant="outline" className="bg-primary/10 border-primary/20 text-primary text-[10px] py-1">ENCRYPTED FEED</Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="flex-1 p-8 min-h-[400px]">
-            <RevenueChart />
-          </CardContent>
-        </Card>
+        <motion.div 
+          className="lg:col-span-2"
+          {...fadeInUp}
+        >
+          <Card className="bg-slate-900/20 border-white/5 shadow-2xl backdrop-blur-md overflow-hidden flex flex-col h-full">
+            <CardHeader className="flex flex-row items-center justify-between p-8 border-b border-white/5">
+              <div>
+                <CardTitle className="text-xl font-bold text-white flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-primary" />
+                  Performance Matrix
+                </CardTitle>
+                <CardDescription>Cross-division throughput analytics</CardDescription>
+              </div>
+              <div className="flex gap-2">
+                <Badge variant="outline" className="bg-primary/10 border-primary/20 text-primary text-[10px] py-1">ENCRYPTED FEED</Badge>
+              </div>
+            </CardHeader>
+            <CardContent className="flex-1 p-8 min-h-[400px]">
+              <RevenueChart />
+            </CardContent>
+          </Card>
+        </motion.div>
 
         {/* Real-World Action Center */}
         <div className="space-y-6">
-          <h4 className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/50 px-2 font-code">Decision Engine</h4>
+          <motion.h4 
+            {...fadeInUp}
+            className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/50 px-2 font-code"
+          >
+            Decision Engine
+          </motion.h4>
           
-          <Card className="bg-primary/5 border-primary/10 hover:border-primary/30 transition-all">
-            <CardHeader className="p-4 pb-0">
-              <div className="flex items-center gap-2 text-primary mb-1">
-                <ShieldCheck className="w-4 h-4" />
-                <span className="text-[10px] font-bold uppercase tracking-widest">VIP Alert</span>
-              </div>
-              <CardTitle className="text-sm font-bold text-white">Chief Okoro Arrival</CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 space-y-3">
-              <p className="text-xs text-muted-foreground">Arriving in 12 mins. Table #4 reservation conflict detected.</p>
-              <Button className="w-full h-8 bg-primary/20 hover:bg-primary/30 text-primary text-[10px] font-bold uppercase border border-primary/20">
-                Authorize Table Bump
-              </Button>
-            </CardContent>
-          </Card>
+          <motion.div {...fadeInUp} transition={{ delay: 0.1 }}>
+            <Card className="bg-primary/5 border-primary/10 hover:border-primary/30 transition-all">
+              <CardHeader className="p-4 pb-0">
+                <div className="flex items-center gap-2 text-primary mb-1">
+                  <ShieldCheck className="w-4 h-4" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest">VIP Alert</span>
+                </div>
+                <CardTitle className="text-sm font-bold text-white">Chief Okoro Arrival</CardTitle>
+              </CardHeader>
+              <CardContent className="p-4 space-y-3">
+                <p className="text-xs text-muted-foreground">Arriving in 12 mins. Table #4 reservation conflict detected.</p>
+                <Button className="w-full h-8 bg-primary/20 hover:bg-primary/30 text-primary text-[10px] font-bold uppercase border border-primary/20">
+                  Authorize Table Bump
+                </Button>
+              </CardContent>
+            </Card>
+          </motion.div>
 
-          <Card className="bg-red-500/5 border-red-500/10 hover:border-red-500/30 transition-all">
-            <CardHeader className="p-4 pb-0">
-              <div className="flex items-center gap-2 text-red-500 mb-1">
-                <Zap className="w-4 h-4" />
-                <span className="text-[10px] font-bold uppercase tracking-widest">System Health</span>
-              </div>
-              <CardTitle className="text-sm font-bold text-white">VR Rig 04 Failure</CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 space-y-3">
-              <p className="text-xs text-muted-foreground">Rig 04 GPU thermal threshold exceeded. Maintenance required.</p>
-              <Button className="w-full h-8 bg-red-500/20 hover:bg-red-500/30 text-red-400 text-[10px] font-bold uppercase border border-red-500/20">
-                Log Repair Ticket
-              </Button>
-            </CardContent>
-          </Card>
+          <motion.div {...fadeInUp} transition={{ delay: 0.2 }}>
+            <Card className="bg-red-500/5 border-red-500/10 hover:border-red-500/30 transition-all">
+              <CardHeader className="p-4 pb-0">
+                <div className="flex items-center gap-2 text-red-500 mb-1">
+                  <Zap className="w-4 h-4" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest">System Health</span>
+                </div>
+                <CardTitle className="text-sm font-bold text-white">VR Rig 04 Failure</CardTitle>
+              </CardHeader>
+              <CardContent className="p-4 space-y-3">
+                <p className="text-xs text-muted-foreground">Rig 04 GPU thermal threshold exceeded. Maintenance required.</p>
+                <Button className="w-full h-8 bg-red-500/20 hover:bg-red-500/30 text-red-400 text-[10px] font-bold uppercase border border-red-500/20">
+                  Log Repair Ticket
+                </Button>
+              </CardContent>
+            </Card>
+          </motion.div>
 
-          <Card className="bg-sky-500/5 border-sky-500/10 hover:border-sky-500/30 transition-all">
-            <CardHeader className="p-4 pb-0">
-              <div className="flex items-center gap-2 text-sky-400 mb-1">
-                <Truck className="w-4 h-4" />
-                <span className="text-[10px] font-bold uppercase tracking-widest">Water Logistics</span>
-              </div>
-              <CardTitle className="text-sm font-bold text-white">Fleet Route #5 Delay</CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 space-y-3">
-              <p className="text-xs text-muted-foreground">Ahmed is 20m behind schedule. 12 subscribers impacted.</p>
-              <Button className="w-full h-8 bg-sky-500/20 hover:bg-sky-500/30 text-sky-400 text-[10px] font-bold uppercase border border-sky-500/20">
-                Optimize Route #5
-              </Button>
-            </CardContent>
-          </Card>
+          <motion.div {...fadeInUp} transition={{ delay: 0.3 }}>
+            <Card className="bg-sky-500/5 border-sky-500/10 hover:border-sky-500/30 transition-all">
+              <CardHeader className="p-4 pb-0">
+                <div className="flex items-center gap-2 text-sky-400 mb-1">
+                  <Truck className="w-4 h-4" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest">Water Logistics</span>
+                </div>
+                <CardTitle className="text-sm font-bold text-white">Fleet Route #5 Delay</CardTitle>
+              </CardHeader>
+              <CardContent className="p-4 space-y-3">
+                <p className="text-xs text-muted-foreground">Ahmed is 20m behind schedule. 12 subscribers impacted.</p>
+                <Button className="w-full h-8 bg-sky-500/20 hover:bg-sky-500/30 text-sky-400 text-[10px] font-bold uppercase border border-sky-500/20">
+                  Optimize Route #5
+                </Button>
+              </CardContent>
+            </Card>
+          </motion.div>
         </div>
       </div>
 
       {/* Comprehensive Activity Log */}
-      <Card className="bg-slate-900/40 border-white/5 shadow-2xl overflow-hidden backdrop-blur-md">
-        <CardHeader className="flex flex-row items-center justify-between p-6">
-          <div>
-            <CardTitle className="text-xl font-bold text-white">Operational Activity</CardTitle>
-            <CardDescription>Cross-division event ledger</CardDescription>
-          </div>
-          <Link href="/dashboard/analytics" className="text-[10px] font-bold text-primary uppercase tracking-widest flex items-center gap-2 hover:underline">
-            View Analytics <ArrowRight className="w-3 h-3" />
-          </Link>
-        </CardHeader>
-        <CardContent className="p-0 border-t border-white/5">
-          <ActivityFeed />
-        </CardContent>
-      </Card>
+      <motion.div {...fadeInUp}>
+        <Card className="bg-slate-900/40 border-white/5 shadow-2xl overflow-hidden backdrop-blur-md">
+          <CardHeader className="flex flex-row items-center justify-between p-6">
+            <div>
+              <CardTitle className="text-xl font-bold text-white">Operational Activity</CardTitle>
+              <CardDescription>Cross-division event ledger</CardDescription>
+            </div>
+            <Link href="/dashboard/analytics" className="text-[10px] font-bold text-primary uppercase tracking-widest flex items-center gap-2 hover:underline">
+              View Analytics <ArrowRight className="w-3 h-3" />
+            </Link>
+          </CardHeader>
+          <CardContent className="p-0 border-t border-white/5">
+            <ActivityFeed />
+          </CardContent>
+        </Card>
+      </motion.div>
     </div>
   );
 }

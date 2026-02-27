@@ -8,6 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Check, X, ShieldAlert, Clock, User } from "lucide-react";
 import { format } from "date-fns";
+import { motion } from "framer-motion";
+
+const fadeInUp = {
+  initial: { opacity: 0, y: 20 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-50px" },
+  transition: { duration: 0.5, ease: "easeOut" }
+};
 
 export default function ApprovalsPage() {
   const { role, division } = useRoles();
@@ -23,14 +31,21 @@ export default function ApprovalsPage() {
 
   return (
     <div className="space-y-6 max-w-[1200px] mx-auto">
-      <div className="flex flex-col gap-2">
+      <motion.div 
+        {...fadeInUp}
+        className="flex flex-col gap-2"
+      >
         <h1 className="text-4xl font-bold text-white tracking-tighter">Approval Center</h1>
         <p className="text-muted-foreground font-medium italic">
           {isBoss ? "Reviewing HOD requests for capital and global policy changes." : `Reviewing Staff requests for ${division} operations.`}
         </p>
-      </div>
+      </motion.div>
 
-      <div className="grid grid-cols-1 gap-4">
+      <motion.div 
+        {...fadeInUp}
+        transition={{ delay: 0.1 }}
+        className="grid grid-cols-1 gap-4"
+      >
         {filteredRequests.length > 0 ? (
           <Card className="bg-slate-900/40 border-white/5 gold-glow overflow-hidden backdrop-blur-md">
             <Table>
@@ -89,7 +104,7 @@ export default function ApprovalsPage() {
             </div>
           </Card>
         )}
-      </div>
+      </motion.div>
     </div>
   );
 }

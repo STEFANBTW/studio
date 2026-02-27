@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -8,6 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Printer, Search, Filter, Download, MoreHorizontal, ChefHat, ShoppingBasket, Gamepad2, Pizza } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { motion } from "framer-motion";
+
+const fadeInUp = {
+  initial: { opacity: 0, y: 20 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-50px" },
+  transition: { duration: 0.5, ease: "easeOut" }
+};
 
 const initialOrders = [
   { id: "ORD-9842", customer: "Sophia Chen", division: "Bakery", total: "₦12,500", status: "Preparing", time: "12:45 PM", items: ["Artisan Sourdough", "Macaron Box (12)"] },
@@ -29,7 +36,10 @@ export default function OrdersPage() {
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <motion.div 
+        {...fadeInUp}
+        className="flex flex-col md:flex-row md:items-center justify-between gap-4"
+      >
         <div>
           <h1 className="text-3xl font-bold text-white tracking-tight">Orders</h1>
           <p className="text-muted-foreground mt-1 font-code text-xs uppercase tracking-wider">Operational Queue & Logistics</p>
@@ -42,9 +52,13 @@ export default function OrdersPage() {
             Create New Order
           </Button>
         </div>
-      </div>
+      </motion.div>
 
-      <div className="flex items-center justify-between gap-4 bg-slate-900/50 p-4 rounded-xl border border-white/5">
+      <motion.div 
+        {...fadeInUp}
+        transition={{ delay: 0.1 }}
+        className="flex items-center justify-between gap-4 bg-slate-900/50 p-4 rounded-xl border border-white/5"
+      >
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input 
@@ -60,9 +74,13 @@ export default function OrdersPage() {
             <MoreHorizontal className="w-4 h-4" />
           </Button>
         </div>
-      </div>
+      </motion.div>
 
-      <div className="bg-slate-900/50 border border-white/5 rounded-xl overflow-hidden shadow-2xl">
+      <motion.div 
+        {...fadeInUp}
+        transition={{ delay: 0.2 }}
+        className="bg-slate-900/50 border border-white/5 rounded-xl overflow-hidden shadow-2xl"
+      >
         <Table>
           <TableHeader className="bg-slate-950/50">
             <TableRow className="border-white/5 hover:bg-transparent">
@@ -159,7 +177,7 @@ export default function OrdersPage() {
             })}
           </TableBody>
         </Table>
-      </div>
+      </motion.div>
     </div>
   );
 }
