@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useAuth, useUser } from "@/firebase";
+import { useAuth } from "@/firebase";
 import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -18,10 +18,10 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const { auth } = useAuth();
-  const { user } = useUser();
-  const { profile, loading: profileLoading } = useRoles();
+  const { user, profile, loading: profileLoading } = useRoles();
   const router = useRouter();
 
+  // Optimized redirection logic
   useEffect(() => {
     if (!profileLoading && user && profile && profile.status === 'active') {
       router.replace("/dashboard");
@@ -35,30 +35,24 @@ export default function LoginPage() {
     
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      toast({ 
-        title: "Identity Verified", 
-        description: "Authenticated successfully. Redirecting to Command Center..." 
-      });
+      // Feedback is handled by RoleProvider state changes
     } catch (error: any) {
-      console.error("Login attempt failed:", error.code);
+      console.error("Login failed:", error.code);
       let message = "Check your credentials and try again.";
       
       switch (error.code) {
         case 'auth/user-not-found':
         case 'auth/invalid-credential':
-          message = "No record of this personnel. You must 'Sign Up' with these credentials first to enroll in the system.";
+          message = "Personnel not found. Use the 'Sign Up' page to enroll first.";
           break;
         case 'auth/wrong-password':
-          message = "Invalid passphrase. Please verify your security key.";
-          break;
-        case 'auth/invalid-email':
-          message = "The email address provided is not a valid Orient internal format.";
+          message = "Invalid passphrase. Access denied.";
           break;
         case 'auth/too-many-requests':
-          message = "Security lockout active. Too many failed attempts.";
+          message = "Security lockout. Please wait a moment.";
           break;
         default:
-          message = error.message || "An unexpected authentication error occurred.";
+          message = "Authentication error. Contact system admin.";
       }
 
       toast({ 
@@ -76,38 +70,39 @@ export default function LoginPage() {
     await signOut(auth);
   };
 
+  // Improved Access Pending View
   if (user && profile?.status === 'pending') {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6 overflow-hidden relative font-body">
-        <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-amber-500/10 rounded-full blur-[120px] pointer-events-none" />
-        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md">
-          <Card className="bg-slate-900/40 border-amber-500/20 backdrop-blur-2xl shadow-2xl">
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6 relative font-body">
+        <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
+        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md">
+          <Card className="bg-slate-900/40 border-primary/20 backdrop-blur-2xl shadow-2xl">
             <CardHeader className="space-y-4 text-center pb-8">
-              <div className="mx-auto bg-amber-500 w-12 h-12 rounded-xl flex items-center justify-center shadow-2xl shadow-amber-500/30">
-                <ShieldAlert className="w-7 h-7 text-white" />
+              <div className="mx-auto bg-primary/20 w-12 h-12 rounded-xl flex items-center justify-center border border-primary/30">
+                <ShieldAlert className="w-7 h-7 text-primary" />
               </div>
               <div className="space-y-1">
-                <CardTitle className="text-2xl font-bold tracking-tighter text-white uppercase">Access Pending</CardTitle>
-                <CardDescription className="text-amber-500 font-bold uppercase tracking-[0.1em] text-[10px]">
-                  Enrollment Under Review
+                <CardTitle className="text-2xl font-bold tracking-tighter text-white uppercase">Clearance Pending</CardTitle>
+                <CardDescription className="text-primary/60 font-bold uppercase tracking-[0.1em] text-[10px]">
+                  Executive Review Required
                 </CardDescription>
               </div>
             </CardHeader>
             <CardContent className="space-y-6 text-center">
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Identity verified for <span className="text-white font-bold">{user.email}</span>. Your division clearance is currently awaiting <span className="text-primary font-bold">Executive Authorization</span>.
+                Identity verified for <span className="text-white font-bold">{user.email}</span>.<br/>Your division clearance is awaiting Boss approval.
               </p>
               <div className="p-4 bg-slate-950/50 border border-white/5 rounded-lg text-left">
                 <p className="text-[10px] text-muted-foreground uppercase font-bold mb-2 flex items-center gap-2">
-                  <Key className="w-3 h-3 text-primary" /> Next Steps:
+                  <Key className="w-3 h-3 text-primary" /> Verification Steps:
                 </p>
-                <p className="text-[10px] text-white leading-tight uppercase tracking-widest">
+                <p className="text-[10px] text-white/80 leading-tight uppercase tracking-widest">
                   1. Log in as a Boss (e.g. boss1@orient.com)<br/>
-                  2. Navigate to "Approvals"<br/>
-                  3. Grant access to your staff account
+                  2. Navigate to "Approval Center"<br/>
+                  3. Activate your staff credentials
                 </p>
               </div>
-              <Button onClick={handleSignOut} variant="outline" className="w-full border-white/10 text-xs font-bold uppercase tracking-widest gap-2 h-12">
+              <Button onClick={handleSignOut} variant="outline" className="w-full border-white/10 text-xs font-bold uppercase tracking-widest gap-2 h-12 hover:bg-white/5">
                 <LogOut className="w-4 h-4" />
                 Return to Login
               </Button>
@@ -119,13 +114,13 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6 overflow-hidden relative font-body">
+    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6 relative font-body overflow-hidden">
       <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
       
       <motion.div 
-        initial={{ opacity: 0, scale: 0.9 }}
+        initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.8 }}
+        transition={{ duration: 0.4 }}
         className="w-full max-w-md"
       >
         <Card className="bg-slate-900/40 border-white/5 backdrop-blur-2xl shadow-2xl overflow-hidden">
@@ -135,48 +130,42 @@ export default function LoginPage() {
             </div>
             <div className="space-y-1">
               <CardTitle className="text-3xl font-bold tracking-tighter text-white uppercase">Orient</CardTitle>
-              <CardDescription className="text-primary font-bold uppercase tracking-[0.2em] text-[10px]">
+              <CardDescription className="text-primary/70 font-bold uppercase tracking-[0.2em] text-[10px]">
                 Internal Command Portal
               </CardDescription>
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl">
+            <div className="p-4 bg-primary/5 border border-primary/10 rounded-xl">
               <div className="flex gap-3">
-                <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-[10px] text-amber-500 font-bold uppercase tracking-widest leading-normal">
-                    Bootstrap Note: All personnel must use the "Enrollment" page first. Credentials are only valid after account creation.
-                  </p>
-                </div>
+                <AlertCircle className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                <p className="text-[10px] text-primary/80 font-bold uppercase tracking-widest leading-normal">
+                  Note: Enroll via the 'Sign Up' page first. All personnel must be provisioned before signing in.
+                </p>
               </div>
             </div>
 
             <form onSubmit={handleLogin} className="space-y-4">
-              <div className="space-y-2">
-                <Input 
-                  type="email" 
-                  placeholder="Personnel Email" 
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/30"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Input 
-                  type="password" 
-                  placeholder="Passphrase" 
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/30"
-                  required
-                />
-              </div>
+              <Input 
+                type="email" 
+                placeholder="Personnel Email" 
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/30 focus:ring-primary"
+                required
+              />
+              <Input 
+                type="password" 
+                placeholder="Passphrase" 
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/30 focus:ring-primary"
+                required
+              />
               <Button 
                 type="submit" 
                 disabled={loading || profileLoading} 
-                className="w-full h-12 bg-primary text-primary-foreground font-bold uppercase tracking-widest text-xs gap-2"
+                className="w-full h-12 bg-primary text-primary-foreground font-bold uppercase tracking-widest text-xs gap-2 transition-all hover:bg-primary/90"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (
                   <>
@@ -187,11 +176,11 @@ export default function LoginPage() {
               </Button>
             </form>
             
-            <div className="pt-6 border-t border-white/5 space-y-4 text-center">
+            <div className="pt-6 border-t border-white/5 text-center">
               <p className="text-xs text-muted-foreground uppercase tracking-widest">
-                Need to enroll?{" "}
+                Not provisioned?{" "}
                 <Link href="/signup" className="text-primary font-bold hover:underline">
-                  Request Access
+                  Sign Up
                 </Link>
               </p>
             </div>

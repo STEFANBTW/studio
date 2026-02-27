@@ -7,8 +7,7 @@ import { Loader2 } from 'lucide-react';
 
 /**
  * Root Landing Page
- * Handles initial redirection based on authentication and approval status.
- * Defensive rendering ensures it waits for RoleProvider to stabilize.
+ * Handles immediate redirection based on verified profile status.
  */
 export default function Home() {
   const { user, profile, loading } = useRoles();
@@ -20,20 +19,21 @@ export default function Home() {
     if (!user) {
       router.replace('/login');
     } else if (profile?.status === 'pending') {
-      // Authenticated but not yet approved by a Boss - redirect to login which handles "Pending" status
       router.replace('/login'); 
-    } else {
-      // Active staff/admin session
+    } else if (profile?.status === 'active') {
       router.replace('/dashboard');
+    } else {
+      // Handle cases where auth exists but profile is missing
+      router.replace('/login');
     }
   }, [user, profile, loading, router]);
 
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center">
       <div className="flex flex-col items-center gap-4">
-        <Loader2 className="w-10 h-10 text-primary animate-spin" />
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary/60">
-          Authenticating Session...
+        <Loader2 className="w-8 h-8 text-primary animate-spin" />
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary/40">
+          Syncing Session...
         </p>
       </div>
     </div>
