@@ -7,10 +7,10 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { ShieldCheck, Loader2, LogIn, ShieldAlert, LogOut, Info, AlertCircle, Key } from "lucide-react";
+import { ShieldCheck, Loader2, LogIn, ShieldAlert, LogOut, Key, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useRoles } from "@/context/role-context";
 
 export default function LoginPage() {
@@ -21,7 +21,6 @@ export default function LoginPage() {
   const { user, profile, loading: profileLoading } = useRoles();
   const router = useRouter();
 
-  // Optimized redirection logic
   useEffect(() => {
     if (!profileLoading && user && profile && profile.status === 'active') {
       router.replace("/dashboard");
@@ -35,31 +34,15 @@ export default function LoginPage() {
     
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      // Feedback is handled by RoleProvider state changes
+      toast({ title: "Verification Successful", description: "Identity confirmed. Accessing matrix..." });
     } catch (error: any) {
-      console.error("Login failed:", error.code);
       let message = "Check your credentials and try again.";
-      
-      switch (error.code) {
-        case 'auth/user-not-found':
-        case 'auth/invalid-credential':
-          message = "Personnel not found. Use the 'Sign Up' page to enroll first.";
-          break;
-        case 'auth/wrong-password':
-          message = "Invalid passphrase. Access denied.";
-          break;
-        case 'auth/too-many-requests':
-          message = "Security lockout. Please wait a moment.";
-          break;
-        default:
-          message = "Authentication error. Contact system admin.";
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+        message = "Personnel not found. Please enroll first.";
+      } else if (error.code === 'auth/wrong-password') {
+        message = "Invalid passphrase. Access denied.";
       }
-
-      toast({ 
-        variant: "destructive", 
-        title: "Access Denied", 
-        description: message 
-      });
+      toast({ variant: "destructive", title: "Access Denied", description: message });
     } finally {
       setLoading(false);
     }
@@ -70,7 +53,6 @@ export default function LoginPage() {
     await signOut(auth);
   };
 
-  // Improved Access Pending View
   if (user && profile?.status === 'pending') {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6 relative font-body">
@@ -78,8 +60,8 @@ export default function LoginPage() {
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md">
           <Card className="bg-slate-900/40 border-primary/20 backdrop-blur-2xl shadow-2xl">
             <CardHeader className="space-y-4 text-center pb-8">
-              <div className="mx-auto bg-primary/20 w-12 h-12 rounded-xl flex items-center justify-center border border-primary/30">
-                <ShieldAlert className="w-7 h-7 text-primary" />
+              <div className="mx-auto bg-primary/20 w-12 h-12 rounded-xl flex items-center justify-center border border-primary/30 text-primary">
+                <ShieldAlert className="w-7 h-7" />
               </div>
               <div className="space-y-1">
                 <CardTitle className="text-2xl font-bold tracking-tighter text-white uppercase">Clearance Pending</CardTitle>
@@ -129,7 +111,7 @@ export default function LoginPage() {
               <LogIn className="w-7 h-7 text-primary-foreground" />
             </div>
             <div className="space-y-1">
-              <CardTitle className="text-3xl font-bold tracking-tighter text-white uppercase">Orient</CardTitle>
+              <CardTitle className="text-3xl font-bold tracking-tighter text-white uppercase font-headline">Orient</CardTitle>
               <CardDescription className="text-primary/70 font-bold uppercase tracking-[0.2em] text-[10px]">
                 Internal Command Portal
               </CardDescription>
@@ -146,22 +128,26 @@ export default function LoginPage() {
             </div>
 
             <form onSubmit={handleLogin} className="space-y-4">
-              <Input 
-                type="email" 
-                placeholder="Personnel Email" 
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/30 focus:ring-primary"
-                required
-              />
-              <Input 
-                type="password" 
-                placeholder="Passphrase" 
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/30 focus:ring-primary"
-                required
-              />
+              <div className="space-y-2">
+                <Input 
+                  type="email" 
+                  placeholder="Personnel Email" 
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/70 focus:ring-primary"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Input 
+                  type="password" 
+                  placeholder="Passphrase" 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/70 focus:ring-primary"
+                  required
+                />
+              </div>
               <Button 
                 type="submit" 
                 disabled={loading || profileLoading} 
@@ -179,7 +165,7 @@ export default function LoginPage() {
             <div className="pt-6 border-t border-white/5 text-center">
               <p className="text-xs text-muted-foreground uppercase tracking-widest">
                 Not provisioned?{" "}
-                <Link href="/signup" className="text-primary font-bold hover:underline">
+                <Link href="/signup" className="text-primary font-bold hover:underline transition-colors">
                   Sign Up
                 </Link>
               </p>

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { ShieldAlert, Loader2, UserPlus, LogIn, ShieldCheck, Info, AlertTriangle } from "lucide-react";
+import { UserPlus, Loader2, ShieldCheck, LogIn, Info } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
@@ -29,22 +29,17 @@ export default function SignupPage() {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth || !firestore) {
-      toast({ variant: "destructive", title: "System Error", description: "Firebase not initialized. Please refresh." });
-      return;
-    }
+    if (!auth || !firestore) return;
     
     setLoading(true);
     
     try {
-      // 1. Create the Auth User
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
       const isBoss = role === 'admin_boss';
       const status = isBoss ? 'active' : 'pending';
 
-      // 2. Create the Firestore Profile
       await setDoc(doc(firestore, "users", user.uid), {
         uid: user.uid,
         email: user.email,
@@ -54,7 +49,6 @@ export default function SignupPage() {
         status: status
       });
 
-      // 3. Create Enrollment Request if not Boss
       if (!isBoss) {
         await addDoc(collection(firestore, "enrollmentRequests"), {
           uid: user.uid,
@@ -66,27 +60,24 @@ export default function SignupPage() {
           status: "pending"
         });
         
-        // Force sign out to prevent auto-redirect to dashboard for pending users
         await signOut(auth);
-        
         toast({ 
           title: "Enrollment Logged", 
-          description: "Your request has been sent to the Boss for clearance." 
+          description: "Your request has been sent for executive clearance." 
         });
       } else {
         toast({ 
           title: "Executive Provisioned", 
-          description: "Boss account active. You may now enter the hub." 
+          description: "Boss account active. You may now enter mission control." 
         });
       }
       
       router.replace("/login");
     } catch (error: any) {
-      console.error("Signup error:", error);
       toast({ 
         variant: "destructive", 
         title: "Enrollment Failed", 
-        description: error.message || "An unexpected error occurred during enrollment."
+        description: error.message || "An unexpected error occurred."
       });
     } finally {
       setLoading(false);
@@ -109,7 +100,7 @@ export default function SignupPage() {
               <UserPlus className="w-7 h-7 text-primary-foreground" />
             </div>
             <div className="space-y-1">
-              <CardTitle className="text-3xl font-bold tracking-tighter text-white uppercase">Enrollment</CardTitle>
+              <CardTitle className="text-3xl font-bold tracking-tighter text-white uppercase font-headline">Enrollment</CardTitle>
               <CardDescription className="text-primary font-bold uppercase tracking-[0.2em] text-[10px]">
                 Request Identity Provisioning
               </CardDescription>
@@ -119,30 +110,30 @@ export default function SignupPage() {
             <form onSubmit={handleSignup} className="space-y-4">
                <div className="space-y-2">
                 <Input 
-                  placeholder="Personnel Name" 
+                  placeholder="Full Name" 
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/30 focus:ring-primary"
+                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/70 focus:ring-primary"
                   required
                 />
               </div>
               <div className="space-y-2">
                 <Input 
                   type="email" 
-                  placeholder="Internal Email (@orient.com)" 
+                  placeholder="Personnel Email (@orient.com)" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/30 focus:ring-primary"
+                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/70 focus:ring-primary"
                   required
                 />
               </div>
               <div className="space-y-2">
                 <Input 
                   type="password" 
-                  placeholder="Passphrase" 
+                  placeholder="Security Passphrase" 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/30 focus:ring-primary"
+                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/70 focus:ring-primary"
                   required
                 />
               </div>
@@ -173,11 +164,11 @@ export default function SignupPage() {
                 </div>
               </div>
               
-              <div className="p-4 bg-primary/5 border border-primary/20 rounded-xl mb-2">
+              <div className="p-4 bg-primary/5 border border-primary/20 rounded-xl">
                 <div className="flex gap-2">
                   <Info className="w-4 h-4 text-primary shrink-0" />
                   <p className="text-[10px] text-primary/80 font-bold uppercase tracking-wider leading-relaxed">
-                    System Note: Boss accounts auto-activate. Staff/HODs require CEO clearance.
+                    Note: Boss accounts auto-activate. Staff/HODs require CEO clearance.
                   </p>
                 </div>
               </div>
@@ -186,7 +177,7 @@ export default function SignupPage() {
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (
                   <>
                     <ShieldCheck className="w-4 h-4" />
-                    Sign Up
+                    Complete Enrollment
                   </>
                 )}
               </Button>
@@ -195,7 +186,7 @@ export default function SignupPage() {
             <div className="mt-8 text-center border-t border-white/5 pt-6">
               <p className="text-xs text-muted-foreground uppercase tracking-widest">
                 Enrolled already?{" "}
-                <Link href="/login" className="text-primary font-bold hover:underline inline-flex items-center gap-1">
+                <Link href="/login" className="text-primary font-bold hover:underline inline-flex items-center gap-1 transition-colors">
                   <LogIn className="w-3 h-3" /> Sign In
                 </Link>
               </p>

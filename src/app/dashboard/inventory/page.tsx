@@ -6,7 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { ActionGuard } from "@/components/dashboard/action-guard";
 import { GamesModule, WaterModule, BakeryModule } from "@/components/dashboard/division-modules";
-import { Box, Package, ShieldCheck, TrendingUp, Filter, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
 
@@ -18,7 +18,7 @@ const fadeInUp = {
 };
 
 export default function InventoryPage() {
-  const { division, role } = useRoles();
+  const { division } = useRoles();
 
   const filteredProducts = MOCK_PRODUCTS.filter(p => 
     division === 'global' ? true : p.division === division
@@ -31,7 +31,7 @@ export default function InventoryPage() {
         className="flex flex-col md:flex-row md:items-center justify-between gap-6"
       >
         <div>
-          <h1 className="text-4xl font-bold text-white tracking-tighter">Inventory Master</h1>
+          <h1 className="text-4xl font-bold text-white tracking-tighter font-headline uppercase">Inventory Master</h1>
           <p className="text-muted-foreground mt-1 font-medium italic">
             {division === 'global' ? "Cross-division SKU oversight." : `Operational stock control for ${division} nodes.`}
           </p>
@@ -42,14 +42,12 @@ export default function InventoryPage() {
         </div>
       </motion.div>
 
-      {/* Division Specific Special Modules */}
       <motion.div {...fadeInUp} transition={{ ...fadeInUp.transition, delay: 0.3 }}>
         {division === 'games' && <GamesModule />}
         {division === 'water' && <WaterModule />}
         {division === 'bakery' && <BakeryModule />}
       </motion.div>
 
-      {/* Standard Product Table */}
       <motion.div 
         {...fadeInUp}
         transition={{ ...fadeInUp.transition, delay: 0.6 }}
@@ -60,11 +58,11 @@ export default function InventoryPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
               placeholder="Search SKUs, categories, tags..." 
-              className="pl-10 bg-slate-950 border-white/10 h-10 text-xs focus:ring-primary"
+              className="pl-10 bg-slate-950 border-white/10 h-10 text-xs focus:ring-primary placeholder:text-muted-foreground/70"
             />
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-widest border-white/10 bg-white/5">
+            <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-widest border-white/10 bg-white/5 text-slate-300">
               {filteredProducts.length} Total SKUs
             </Badge>
           </div>
@@ -81,7 +79,7 @@ export default function InventoryPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredProducts.map((product, idx) => (
+            {filteredProducts.map((product) => (
               <TableRow 
                 key={product.id} 
                 className="border-white/5 hover:bg-white/[0.02] transition-colors"
@@ -89,7 +87,7 @@ export default function InventoryPage() {
                 <TableCell className="font-code font-bold text-white">{product.id}</TableCell>
                 <TableCell className="font-bold text-white">{product.name}</TableCell>
                 <TableCell>
-                  <Badge variant="secondary" className="bg-slate-800 text-[10px] uppercase border-white/5">
+                  <Badge variant="secondary" className="bg-slate-800 text-[10px] uppercase border-white/5 text-slate-300">
                     {product.category}
                   </Badge>
                 </TableCell>
@@ -99,18 +97,16 @@ export default function InventoryPage() {
                     <span className={`text-xs font-bold ${product.stock < 10 ? 'text-red-500' : 'text-slate-300'}`}>
                       {product.stock}
                     </span>
-                    {product.stock < 10 && <Badge className="bg-red-500/10 text-red-500 border-none text-[8px]">Low</Badge>}
+                    {product.stock < 10 && <Badge className="bg-red-500/10 text-red-500 border-none text-[8px] uppercase">Low</Badge>}
                   </div>
                 </TableCell>
                 <TableCell className="text-right">
-                  <div className="flex items-center justify-end gap-2">
-                    <ActionGuard 
-                      sensitivity={product.sensitivity as 'low' | 'high'} 
-                      actionLabel="Adjust" 
-                      size="sm"
-                      variant="ghost"
-                    />
-                  </div>
+                  <ActionGuard 
+                    sensitivity={product.sensitivity as 'low' | 'high'} 
+                    actionLabel="Adjust" 
+                    size="sm"
+                    variant="ghost"
+                  />
                 </TableCell>
               </TableRow>
             ))}
