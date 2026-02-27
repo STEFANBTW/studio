@@ -2,13 +2,12 @@
 "use client";
 
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
-import { LayoutDashboard, ShoppingCart, Box, Users, BarChart3, ShieldCheck, Inbox, Droplets, Utensils, Gamepad2, Wine, ChefHat, Store, Bell, Palette } from "lucide-react";
+import { LayoutDashboard, ShoppingCart, Box, Users, BarChart3, ShieldCheck, Inbox, Droplets, Utensils, Gamepad2, Wine, ChefHat, Store, Bell } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { RoleProvider, useRoles } from "@/context/role-context";
 import { RoleSwitcher } from "@/components/dashboard/role-switcher";
 import { Toaster } from "@/components/ui/toaster";
-import { Badge } from "@/components/ui/badge";
 
 const divisionIcons: Record<string, any> = {
   bakery: ChefHat,
@@ -25,20 +24,34 @@ function SidebarNavigation() {
 
   const isBoss = role === 'admin_boss';
 
-  const navItems = [
+  // Base navigation items
+  const allNavItems = [
     { icon: LayoutDashboard, label: "Command Hub", href: "/dashboard", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
-    { icon: Inbox, label: "Approvals", href: "/dashboard/approvals", roles: ['admin_boss', 'admin_head'], badge: isBoss ? 8 : 5 },
-    { icon: ChefHat, label: "Bakery Cmd", href: "/dashboard/bakery", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
-    { icon: Store, label: "Market Cmd", href: "/dashboard/market", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
-    { icon: Utensils, label: "Dining Cmd", href: "/dashboard/dining", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
-    { icon: Gamepad2, label: "Games Cmd", href: "/dashboard/games", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
+    { icon: Inbox, label: "Approvals", href: "/dashboard/approvals", roles: ['admin_boss', 'admin_head'] },
+    { icon: ChefHat, label: "Bakery Cmd", href: "/dashboard/bakery", division: "bakery", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
+    { icon: Store, label: "Market Cmd", href: "/dashboard/market", division: "market", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
+    { icon: Utensils, label: "Dining Cmd", href: "/dashboard/dining", division: "dining", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
+    { icon: Gamepad2, label: "Games Cmd", href: "/dashboard/games", division: "games", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
+    { icon: Wine, label: "Lounge Cmd", href: "/dashboard/lounge", division: "lounge", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
+    { icon: Droplets, label: "Water Cmd", href: "/dashboard/water", division: "water", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
     { icon: Box, label: "Inventory", href: "/dashboard/inventory", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
     { icon: ShoppingCart, label: "Orders", href: "/dashboard/orders", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
     { icon: Users, label: "Relations", href: "/dashboard/users", roles: ['admin_boss', 'admin_head'] },
     { icon: BarChart3, label: "Analytics", href: "/dashboard/analytics", roles: ['admin_boss', 'admin_head'] },
   ];
 
-  const filteredNav = navItems.filter(item => item.roles.includes(role));
+  // Requirement: Filter navigation based on role and division isolation
+  const filteredNav = allNavItems.filter(item => {
+    const hasRole = item.roles.includes(role);
+    if (!hasRole) return false;
+
+    // If staff or head, only show their division or common tools
+    if (role !== 'admin_boss') {
+      if (item.division && item.division !== division) return false;
+    }
+    
+    return true;
+  });
 
   return (
     <Sidebar className="border-r border-white/5 shadow-2xl bg-slate-950/80 backdrop-blur-xl">
@@ -71,9 +84,6 @@ function SidebarNavigation() {
                     <Link href={item.href} className="flex items-center gap-4 px-4 py-2">
                       <item.icon className={`w-4 h-4 ${pathname === item.href ? 'text-primary' : 'text-muted-foreground'}`} />
                       <span className="font-bold text-xs uppercase tracking-widest">{item.label}</span>
-                      {item.badge && (
-                        <span className="ml-auto bg-primary text-primary-foreground text-[9px] font-bold px-1.5 py-0.5 rounded-full ring-4 ring-primary/10">{item.badge}</span>
-                      )}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -92,7 +102,7 @@ function SidebarNavigation() {
                   return (
                     <SidebarMenuItem key={div}>
                       <SidebarMenuButton asChild tooltip={div} className="h-10 rounded-lg hover:bg-white/5 transition-colors">
-                        <Link href={`/dashboard/inventory?division=${div}`} className="flex items-center gap-4 px-4 py-2 capitalize">
+                        <Link href={`/dashboard/inventory?division=${div}`} className="flex items-center gap-4 px-4 py-2 capitalize text-white">
                           <Icon className="w-4 h-4 text-muted-foreground/60" />
                           <span className="text-[11px] font-medium tracking-wide">{div}</span>
                         </Link>
@@ -121,7 +131,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <SidebarTrigger className="text-muted-foreground hover:text-white transition-colors h-10 w-10 border border-white/5 rounded-full" />
                 <div className="h-6 w-px bg-white/10" />
                 <div className="flex flex-col">
-                  <h2 className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-[0.3em] leading-none mb-1">Status</h2>
+                  <h2 className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-[0.3em] leading-none mb-1 text-white">Status</h2>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-white tracking-widest uppercase">System Nominal</span>
                     <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />

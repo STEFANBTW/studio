@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 
 export type UserRole = 'admin_boss' | 'admin_head' | 'admin_staff';
 export type DivisionId = 'bakery' | 'dining' | 'games' | 'lounge' | 'market' | 'water' | 'global';
@@ -17,22 +18,14 @@ interface RoleContextType {
 const RoleContext = createContext<RoleContextType | undefined>(undefined);
 
 export function RoleProvider({ children }: { children: ReactNode }) {
-  const [role, setRole] = useState<UserRole>('admin_boss');
-  const [division, setDivision] = useState<DivisionId>('global');
+  // Requirement: Default to Staff level on load
+  const [role, setRole] = useState<UserRole>('admin_staff');
+  const [division, setDivision] = useState<DivisionId>('bakery');
 
   // Logic to determine if a user can execute an action or must request approval
   const canExecute = (sensitivity: 'low' | 'high') => {
-    // Boss (CEO) has absolute authority
     if (role === 'admin_boss') return true;
-    
-    // HODs have authority over low-sensitivity division tasks. 
-    // High-sensitivity tasks (like price changes) must be requested from the Boss.
-    if (role === 'admin_head') {
-      return sensitivity === 'low';
-    }
-    
-    // Staff can only execute non-sensitive daily tasks.
-    // Anything marked 'low' or 'high' sensitivity usually requires HOD/Boss review.
+    if (role === 'admin_head') return sensitivity === 'low';
     return false; 
   };
 
@@ -44,6 +37,13 @@ export function RoleProvider({ children }: { children: ReactNode }) {
       default: return 'User';
     }
   };
+
+  // Requirement: If role changes from Boss to others, ensure division isn't 'global'
+  useEffect(() => {
+    if (role !== 'admin_boss' && division === 'global') {
+      setDivision('bakery');
+    }
+  }, [role, division]);
 
   return (
     <RoleContext.Provider value={{ role, division, setRole, setDivision, canExecute, getRoleTitle }}>

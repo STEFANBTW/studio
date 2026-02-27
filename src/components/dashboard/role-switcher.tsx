@@ -1,12 +1,15 @@
+
 "use client";
 
 import { useRoles, UserRole, DivisionId } from '@/context/role-context';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ShieldCheck, User, Users, Command } from 'lucide-react';
+import { Command } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export function RoleSwitcher() {
   const { role, division, setRole, setDivision } = useRoles();
+
+  const isBoss = role === 'admin_boss';
 
   return (
     <motion.div 
@@ -23,7 +26,7 @@ export function RoleSwitcher() {
         <div className="space-y-1">
           <label className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest px-1">Authority Level</label>
           <Select value={role} onValueChange={(val) => setRole(val as UserRole)}>
-            <SelectTrigger className="h-9 w-[180px] text-[10px] font-bold bg-slate-950 border-white/5 focus:ring-primary/50 uppercase tracking-wider">
+            <SelectTrigger className="h-9 w-[180px] text-[10px] font-bold bg-slate-950 border-white/5 focus:ring-primary/50 uppercase tracking-wider text-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-slate-950 border-white/10 text-white">
@@ -37,11 +40,12 @@ export function RoleSwitcher() {
         <div className="space-y-1">
           <label className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest px-1">Active Division</label>
           <Select value={division} onValueChange={(val) => setDivision(val as DivisionId)}>
-            <SelectTrigger className="h-9 w-[180px] text-[10px] font-bold bg-slate-950 border-white/5 focus:ring-primary/50 uppercase tracking-wider">
+            <SelectTrigger className="h-9 w-[180px] text-[10px] font-bold bg-slate-950 border-white/5 focus:ring-primary/50 uppercase tracking-wider text-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-slate-950 border-white/10 text-white">
-              <SelectItem value="global" className="text-[10px] font-bold uppercase tracking-wider focus:bg-primary/20">🌐 Global (HQ)</SelectItem>
+              {/* Requirement: Only Boss can see Global */}
+              {isBoss && <SelectItem value="global" className="text-[10px] font-bold uppercase tracking-wider focus:bg-primary/20">🌐 Global (HQ)</SelectItem>}
               <SelectItem value="bakery" className="text-[10px] font-bold uppercase tracking-wider focus:bg-primary/20">🍞 Bakery</SelectItem>
               <SelectItem value="dining" className="text-[10px] font-bold uppercase tracking-wider focus:bg-primary/20">🍽️ Dining</SelectItem>
               <SelectItem value="games" className="text-[10px] font-bold uppercase tracking-wider focus:bg-primary/20">🎮 Games</SelectItem>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -28,7 +29,7 @@ import Link from "next/link";
 const fadeInUp = {
   initial: { opacity: 0, y: 40 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-50px" },
+  viewport: { once: true },
   transition: { duration: 1.2, ease: [0.22, 1, 0.36, 1] }
 };
 
@@ -69,7 +70,7 @@ export default function OverviewPage() {
 
   return (
     <div className="space-y-8 max-w-[1600px] mx-auto pb-20">
-      {/* Dynamic Command Header */}
+      {/* Requirement: Authority-driven Dashboard Load */}
       <motion.div 
         {...fadeInUp}
         className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/5 pb-8"
@@ -81,8 +82,8 @@ export default function OverviewPage() {
             </Badge>
             <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
           </div>
-          <h1 className="text-5xl font-bold text-white tracking-tighter">
-            {isBoss ? "Mission Control" : `${division.toUpperCase()} HUB`}
+          <h1 className="text-5xl font-bold text-white tracking-tighter uppercase">
+            {isBoss ? "Mission Control" : `${division} Hub`}
           </h1>
           <p className="text-muted-foreground font-medium italic">
             Signed in as <span className="text-primary font-bold not-italic">{getRoleTitle()}</span>
@@ -106,7 +107,7 @@ export default function OverviewPage() {
         </div>
       </motion.div>
 
-      {/* Decision Support Widgets */}
+      {/* Requirement: Boss Level Restore Global Overview */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {getCommandStats().map((stat, idx) => (
           <motion.div
@@ -135,7 +136,6 @@ export default function OverviewPage() {
         ))}
       </div>
 
-      {/* Main Operations Matrix */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <motion.div 
           className="lg:col-span-2"
@@ -147,12 +147,12 @@ export default function OverviewPage() {
               <div>
                 <CardTitle className="text-xl font-bold text-white flex items-center gap-2">
                   <TrendingUp className="w-5 h-5 text-primary" />
-                  Performance Matrix
+                  {isBoss ? "Global Performance Matrix" : `${division} Performance`}
                 </CardTitle>
-                <CardDescription>Cross-division throughput analytics</CardDescription>
+                <CardDescription>{isBoss ? "Cross-division throughput analytics" : "Operational efficiency tracking"}</CardDescription>
               </div>
               <div className="flex gap-2">
-                <Badge variant="outline" className="bg-primary/10 border-primary/20 text-primary text-[10px] py-1">ENCRYPTED FEED</Badge>
+                <Badge variant="outline" className="bg-primary/10 border-primary/20 text-primary text-[10px] py-1 uppercase font-bold">Encrypted Feed</Badge>
               </div>
             </CardHeader>
             <CardContent className="flex-1 p-8 min-h-[400px]">
@@ -161,7 +161,6 @@ export default function OverviewPage() {
           </Card>
         </motion.div>
 
-        {/* Real-World Action Center */}
         <div className="space-y-6">
           <motion.h4 
             {...fadeInUp}
@@ -172,7 +171,7 @@ export default function OverviewPage() {
           </motion.h4>
           
           <motion.div {...fadeInUp} transition={{ ...fadeInUp.transition, delay: 0.7 }}>
-            <Card className="bg-primary/5 border-primary/10 hover:border-primary/30 transition-all">
+            <Card className="bg-primary/5 border-primary/10 hover:border-primary/30 transition-all backdrop-blur-md">
               <CardHeader className="p-4 pb-0">
                 <div className="flex items-center gap-2 text-primary mb-1">
                   <ShieldCheck className="w-4 h-4" />
@@ -190,7 +189,7 @@ export default function OverviewPage() {
           </motion.div>
 
           <motion.div {...fadeInUp} transition={{ ...fadeInUp.transition, delay: 0.8 }}>
-            <Card className="bg-red-500/5 border-red-500/10 hover:border-red-500/30 transition-all">
+            <Card className="bg-red-500/5 border-red-500/10 hover:border-red-500/30 transition-all backdrop-blur-md">
               <CardHeader className="p-4 pb-0">
                 <div className="flex items-center gap-2 text-red-500 mb-1">
                   <Zap className="w-4 h-4" />
@@ -206,28 +205,9 @@ export default function OverviewPage() {
               </CardContent>
             </Card>
           </motion.div>
-
-          <motion.div {...fadeInUp} transition={{ ...fadeInUp.transition, delay: 0.9 }}>
-            <Card className="bg-sky-500/5 border-sky-500/10 hover:border-sky-500/30 transition-all">
-              <CardHeader className="p-4 pb-0">
-                <div className="flex items-center gap-2 text-sky-400 mb-1">
-                  <Truck className="w-4 h-4" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Water Logistics</span>
-                </div>
-                <CardTitle className="text-sm font-bold text-white">Fleet Route #5 Delay</CardTitle>
-              </CardHeader>
-              <CardContent className="p-4 space-y-3">
-                <p className="text-xs text-muted-foreground">Ahmed is 20m behind schedule. 12 subscribers impacted.</p>
-                <Button className="w-full h-8 bg-sky-500/20 hover:bg-sky-500/30 text-sky-400 text-[10px] font-bold uppercase border border-sky-500/20">
-                  Optimize Route #5
-                </Button>
-              </CardContent>
-            </Card>
-          </motion.div>
         </div>
       </div>
 
-      {/* Comprehensive Activity Log */}
       <motion.div {...fadeInUp} transition={{ ...fadeInUp.transition, delay: 1.0 }}>
         <Card className="bg-slate-900/40 border-white/5 shadow-2xl overflow-hidden backdrop-blur-md">
           <CardHeader className="flex flex-row items-center justify-between p-6">
