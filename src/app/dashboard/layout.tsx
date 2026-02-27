@@ -2,7 +2,7 @@
 "use client";
 
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
-import { LayoutDashboard, ShoppingCart, Box, Users, BarChart3, Settings, ShieldCheck, Inbox, Droplets, Utensils, Gamepad2, Wine, ChefHat, Store, Bell } from "lucide-react";
+import { LayoutDashboard, ShoppingCart, Box, Users, BarChart3, ShieldCheck, Inbox, Droplets, Utensils, Gamepad2, Wine, ChefHat, Store, Bell, Palette } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { RoleProvider, useRoles } from "@/context/role-context";
@@ -28,6 +28,10 @@ function SidebarNavigation() {
   const navItems = [
     { icon: LayoutDashboard, label: "Command Hub", href: "/dashboard", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
     { icon: Inbox, label: "Approvals", href: "/dashboard/approvals", roles: ['admin_boss', 'admin_head'], badge: isBoss ? 8 : 5 },
+    { icon: ChefHat, label: "Bakery Cmd", href: "/dashboard/bakery", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
+    { icon: Store, label: "Market Cmd", href: "/dashboard/market", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
+    { icon: Utensils, label: "Dining Cmd", href: "/dashboard/dining", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
+    { icon: Gamepad2, label: "Games Cmd", href: "/dashboard/games", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
     { icon: Box, label: "Inventory", href: "/dashboard/inventory", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
     { icon: ShoppingCart, label: "Orders", href: "/dashboard/orders", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
     { icon: Users, label: "Relations", href: "/dashboard/users", roles: ['admin_boss', 'admin_head'] },
@@ -53,7 +57,7 @@ function SidebarNavigation() {
       </SidebarHeader>
       <SidebarContent className="px-4">
         <SidebarGroup>
-          <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.4em] text-muted-foreground/40 mb-2">Main Navigation</SidebarGroupLabel>
+          <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.4em] text-muted-foreground/40 mb-2">Command Centers</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {filteredNav.map((item) => (
@@ -142,7 +146,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </div>
             </header>
             <main className="flex-1 p-10 overflow-y-auto overflow-x-hidden relative">
-              {/* Subtle background glow */}
               <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-10" />
               {children}
             </main>
