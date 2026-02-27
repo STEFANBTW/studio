@@ -23,13 +23,16 @@ export default function SignupPage() {
   const [role, setRole] = useState("admin_staff");
   const [loading, setLoading] = useState(false);
   
-  const { auth } = useAuth();
-  const { firestore } = useFirestore();
+  const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth || !firestore) return;
+    if (!auth || !firestore) {
+      toast({ variant: "destructive", title: "Error", description: "Firebase not initialized." });
+      return;
+    }
     
     setLoading(true);
     
@@ -40,6 +43,7 @@ export default function SignupPage() {
       const isBoss = role === 'admin_boss';
       const status = isBoss ? 'active' : 'pending';
 
+      // 1. Create User Document
       await setDoc(doc(firestore, "users", user.uid), {
         uid: user.uid,
         email: user.email,
@@ -49,6 +53,7 @@ export default function SignupPage() {
         status: status
       });
 
+      // 2. Create Enrollment Request if not a Boss
       if (!isBoss) {
         await addDoc(collection(firestore, "enrollmentRequests"), {
           uid: user.uid,
@@ -74,6 +79,7 @@ export default function SignupPage() {
       
       router.replace("/login");
     } catch (error: any) {
+      console.error(error);
       toast({ 
         variant: "destructive", 
         title: "Enrollment Failed", 
@@ -113,7 +119,7 @@ export default function SignupPage() {
                   placeholder="Full Name" 
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/70 focus:ring-primary"
+                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-white/70 focus:ring-primary"
                   required
                 />
               </div>
@@ -123,7 +129,7 @@ export default function SignupPage() {
                   placeholder="Personnel Email (@orient.com)" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/70 focus:ring-primary"
+                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-white/70 focus:ring-primary"
                   required
                 />
               </div>
@@ -133,7 +139,7 @@ export default function SignupPage() {
                   placeholder="Security Passphrase" 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/70 focus:ring-primary"
+                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-white/70 focus:ring-primary"
                   required
                 />
               </div>

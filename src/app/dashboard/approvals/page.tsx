@@ -23,7 +23,7 @@ const fadeInUp = {
 
 export default function ApprovalsPage() {
   const { role, division, profile } = useRoles();
-  const { firestore } = useFirestore();
+  const firestore = useFirestore();
 
   const isBoss = role === 'admin_boss';
   

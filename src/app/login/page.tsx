@@ -17,7 +17,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const { auth } = useAuth();
+  const auth = useAuth();
   const { user, profile, loading: profileLoading } = useRoles();
   const router = useRouter();
 
@@ -36,6 +36,7 @@ export default function LoginPage() {
       await signInWithEmailAndPassword(auth, email, password);
       toast({ title: "Verification Successful", description: "Identity confirmed. Accessing matrix..." });
     } catch (error: any) {
+      console.error(error);
       let message = "Check your credentials and try again.";
       if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
         message = "Personnel not found. Please enroll first.";
@@ -134,7 +135,7 @@ export default function LoginPage() {
                   placeholder="Personnel Email" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/70 focus:ring-primary"
+                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-white/70 focus:ring-primary"
                   required
                 />
               </div>
@@ -144,7 +145,7 @@ export default function LoginPage() {
                   placeholder="Passphrase" 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/70 focus:ring-primary"
+                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-white/70 focus:ring-primary"
                   required
                 />
               </div>
