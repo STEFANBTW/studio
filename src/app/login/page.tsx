@@ -1,0 +1,103 @@
+"use client";
+
+import { useState } from "react";
+import { useAuth } from "@/firebase";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { ShieldCheck, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { toast } from "@/hooks/use-toast";
+import { motion } from "framer-motion";
+
+export default function LoginPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { auth } = useAuth();
+  const router = useRouter();
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!auth) return;
+    setLoading(true);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      toast({ title: "Welcome Back", description: "Authenticated successfully." });
+      router.push("/dashboard");
+    } catch (error: any) {
+      toast({ 
+        variant: "destructive", 
+        title: "Authentication Failed", 
+        description: error.message 
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6 overflow-hidden relative">
+      <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
+      
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.8 }}
+        className="w-full max-w-md"
+      >
+        <Card className="bg-slate-900/40 border-white/5 backdrop-blur-2xl shadow-2xl">
+          <CardHeader className="space-y-4 text-center pb-8">
+            <div className="mx-auto bg-primary w-12 h-12 rounded-xl flex items-center justify-center shadow-2xl shadow-primary/30">
+              <ShieldCheck className="w-7 h-7 text-primary-foreground" />
+            </div>
+            <div className="space-y-1">
+              <CardTitle className="text-3xl font-bold tracking-tighter text-white">ORIENT</CardTitle>
+              <CardDescription className="text-primary font-bold uppercase tracking-[0.2em] text-[10px]">
+                Internal Ops Command
+              </CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div className="space-y-2">
+                <Input 
+                  type="email" 
+                  placeholder="name@orient.com" 
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="bg-slate-950 border-white/10 h-12"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Input 
+                  type="password" 
+                  placeholder="••••••••" 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="bg-slate-950 border-white/10 h-12"
+                  required
+                />
+              </div>
+              <Button type="submit" disabled={loading} className="w-full h-12 bg-primary text-primary-foreground font-bold uppercase tracking-widest text-xs">
+                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Authorize Session"}
+              </Button>
+            </form>
+            
+            <div className="mt-8 text-center">
+              <p className="text-xs text-muted-foreground">
+                Don't have an account?{" "}
+                <Link href="/signup" className="text-primary font-bold hover:underline">
+                  Request Enrollment
+                </Link>
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </motion.div>
+    </div>
+  );
+}

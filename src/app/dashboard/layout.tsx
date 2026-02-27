@@ -1,13 +1,22 @@
-
 "use client";
 
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
-import { LayoutDashboard, ShoppingCart, Box, Users, BarChart3, ShieldCheck, Inbox, Droplets, Utensils, Gamepad2, Wine, ChefHat, Store, Bell } from "lucide-react";
+import { LayoutDashboard, ShoppingCart, Box, Users, BarChart3, ShieldCheck, Inbox, Droplets, Utensils, Gamepad2, Wine, ChefHat, Store, Bell, LogOut, Settings } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { RoleProvider, useRoles } from "@/context/role-context";
-import { RoleSwitcher } from "@/components/dashboard/role-switcher";
 import { Toaster } from "@/components/ui/toaster";
+import { useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 const divisionIcons: Record<string, any> = {
   bakery: ChefHat,
@@ -18,13 +27,58 @@ const divisionIcons: Record<string, any> = {
   water: Droplets
 };
 
+function UserProfileMenu() {
+  const { profile, getRoleTitle } = useRoles();
+  const { auth } = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    if (!auth) return;
+    await signOut(auth);
+    router.push("/login");
+  };
+
+  if (!profile) return null;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <div className="flex items-center gap-4 cursor-pointer group">
+          <div className="flex flex-col items-end">
+            <span className="text-xs font-bold text-white uppercase tracking-wider group-hover:text-primary transition-colors">
+              {profile.name}
+            </span>
+            <span className="text-[9px] font-bold text-primary/80 uppercase tracking-widest">
+              {getRoleTitle()}
+            </span>
+          </div>
+          <Avatar className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent text-primary-foreground flex items-center justify-center font-bold text-sm shadow-xl shadow-primary/20 border border-white/10">
+            <AvatarFallback>{profile.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+          </Avatar>
+        </div>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56 bg-slate-900 border-white/10 text-white">
+        <DropdownMenuLabel>Account Context</DropdownMenuLabel>
+        <DropdownMenuSeparator className="bg-white/5" />
+        <DropdownMenuItem className="focus:bg-white/5 cursor-pointer">
+          <Settings className="mr-2 h-4 w-4" />
+          <span>Profile Settings</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={handleLogout} className="focus:bg-red-500/10 text-red-500 cursor-pointer">
+          <LogOut className="mr-2 h-4 w-4" />
+          <span>Authorize Logout</span>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function SidebarNavigation() {
   const pathname = usePathname();
   const { role, division } = useRoles();
 
   const isBoss = role === 'admin_boss';
 
-  // Base navigation items
   const allNavItems = [
     { icon: LayoutDashboard, label: "Command Hub", href: "/dashboard", roles: ['admin_boss', 'admin_head', 'admin_staff'] },
     { icon: Inbox, label: "Approvals", href: "/dashboard/approvals", roles: ['admin_boss', 'admin_head'] },
@@ -40,16 +94,10 @@ function SidebarNavigation() {
     { icon: BarChart3, label: "Analytics", href: "/dashboard/analytics", roles: ['admin_boss', 'admin_head'] },
   ];
 
-  // Requirement: Filter navigation based on role and division isolation
   const filteredNav = allNavItems.filter(item => {
     const hasRole = item.roles.includes(role);
     if (!hasRole) return false;
-
-    // If staff or head, only show their division or common tools
-    if (role !== 'admin_boss') {
-      if (item.division && item.division !== division) return false;
-    }
-    
+    if (role !== 'admin_boss' && item.division && item.division !== division) return false;
     return true;
   });
 
@@ -62,9 +110,7 @@ function SidebarNavigation() {
           </div>
           <div>
             <h1 className="text-lg font-bold tracking-tighter text-white font-headline uppercase leading-none">ORIENT</h1>
-            <p className="text-[10px] text-primary font-bold uppercase tracking-[0.2em] mt-1">
-              Internal Ops
-            </p>
+            <p className="text-[10px] text-primary font-bold uppercase tracking-[0.2em] mt-1">Internal Ops</p>
           </div>
         </div>
       </SidebarHeader>
@@ -79,7 +125,7 @@ function SidebarNavigation() {
                     asChild 
                     isActive={pathname === item.href}
                     tooltip={item.label}
-                    className="h-11 transition-all duration-300 rounded-lg mb-1 data-[active=true]:bg-primary/10 data-[active=true]:text-primary"
+                    className="h-11 rounded-lg mb-1 data-[active=true]:bg-primary/10 data-[active=true]:text-primary transition-all duration-300"
                   >
                     <Link href={item.href} className="flex items-center gap-4 px-4 py-2">
                       <item.icon className={`w-4 h-4 ${pathname === item.href ? 'text-primary' : 'text-muted-foreground'}`} />
@@ -91,29 +137,6 @@ function SidebarNavigation() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-
-        {isBoss && (
-          <SidebarGroup className="mt-8">
-            <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.4em] text-muted-foreground/40 mb-2">Global Nodes</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {['bakery', 'dining', 'games', 'lounge', 'market', 'water'].map((div) => {
-                  const Icon = divisionIcons[div];
-                  return (
-                    <SidebarMenuItem key={div}>
-                      <SidebarMenuButton asChild tooltip={div} className="h-10 rounded-lg hover:bg-white/5 transition-colors">
-                        <Link href={`/dashboard/inventory?division=${div}`} className="flex items-center gap-4 px-4 py-2 capitalize text-white">
-                          <Icon className="w-4 h-4 text-muted-foreground/60" />
-                          <span className="text-[11px] font-medium tracking-wide">{div}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
       </SidebarContent>
     </Sidebar>
   );
@@ -144,22 +167,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   <span className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full ring-4 ring-slate-950" />
                 </div>
                 <div className="h-8 w-px bg-white/10" />
-                <div className="flex items-center gap-4">
-                  <div className="flex flex-col items-end">
-                    <span className="text-xs font-bold text-white uppercase tracking-wider">John Doe</span>
-                    <span className="text-[9px] font-bold text-primary/80 uppercase tracking-widest">Active Session</span>
-                  </div>
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent text-primary-foreground flex items-center justify-center font-bold text-sm shadow-xl shadow-primary/20 border border-white/10">
-                    JD
-                  </div>
-                </div>
+                <UserProfileMenu />
               </div>
             </header>
             <main className="flex-1 p-10 overflow-y-auto overflow-x-hidden relative">
               <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-10" />
               {children}
             </main>
-            <RoleSwitcher />
             <Toaster />
           </SidebarInset>
         </div>
