@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { ShieldAlert, Loader2 } from "lucide-react";
+import { ShieldAlert, Loader2, UserPlus, LogIn } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
@@ -85,7 +85,7 @@ export default function SignupPage() {
         <Card className="bg-slate-900/40 border-white/5 backdrop-blur-2xl shadow-2xl">
           <CardHeader className="space-y-4 text-center pb-8">
             <div className="mx-auto bg-amber-500 w-12 h-12 rounded-xl flex items-center justify-center shadow-2xl shadow-amber-500/30">
-              <ShieldAlert className="w-7 h-7 text-white" />
+              <UserPlus className="w-7 h-7 text-white" />
             </div>
             <div className="space-y-1">
               <CardTitle className="text-3xl font-bold tracking-tighter text-white">ENROLLMENT</CardTitle>
@@ -137,16 +137,21 @@ export default function SignupPage() {
                   </SelectContent>
                 </Select>
               </div>
-              <Button type="submit" disabled={loading} className="w-full h-12 bg-amber-500 hover:bg-amber-600 text-white font-bold uppercase tracking-widest text-xs">
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Submit Request"}
+              <Button type="submit" disabled={loading} className="w-full h-12 bg-amber-500 hover:bg-amber-600 text-white font-bold uppercase tracking-widest text-xs gap-2">
+                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (
+                  <>
+                    <UserPlus className="w-4 h-4" />
+                    Submit Request
+                  </>
+                )}
               </Button>
             </form>
             
             <div className="mt-8 text-center">
               <p className="text-xs text-muted-foreground">
                 Existing personnel?{" "}
-                <Link href="/login" className="text-primary font-bold hover:underline">
-                  Authenticate here
+                <Link href="/login" className="text-primary font-bold hover:underline inline-flex items-center gap-1">
+                  <LogIn className="w-3 h-3" /> Authenticate here
                 </Link>
               </p>
             </div>

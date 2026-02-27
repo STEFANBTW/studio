@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { ShieldCheck, Loader2 } from "lucide-react";
+import { ShieldCheck, Loader2, LogIn } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
@@ -51,7 +51,7 @@ export default function LoginPage() {
         <Card className="bg-slate-900/40 border-white/5 backdrop-blur-2xl shadow-2xl">
           <CardHeader className="space-y-4 text-center pb-8">
             <div className="mx-auto bg-primary w-12 h-12 rounded-xl flex items-center justify-center shadow-2xl shadow-primary/30">
-              <ShieldCheck className="w-7 h-7 text-primary-foreground" />
+              <LogIn className="w-7 h-7 text-primary-foreground" />
             </div>
             <div className="space-y-1">
               <CardTitle className="text-3xl font-bold tracking-tighter text-white">ORIENT</CardTitle>
@@ -82,8 +82,13 @@ export default function LoginPage() {
                   required
                 />
               </div>
-              <Button type="submit" disabled={loading} className="w-full h-12 bg-primary text-primary-foreground font-bold uppercase tracking-widest text-xs">
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Authorize Session"}
+              <Button type="submit" disabled={loading} className="w-full h-12 bg-primary text-primary-foreground font-bold uppercase tracking-widest text-xs gap-2">
+                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (
+                  <>
+                    <LogIn className="w-4 h-4" />
+                    Authorize Session
+                  </>
+                )}
               </Button>
             </form>
             
