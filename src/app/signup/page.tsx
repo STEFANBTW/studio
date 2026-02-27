@@ -57,10 +57,10 @@ export default function SignupPage() {
 
       toast({ 
         title: "Enrollment Requested", 
-        description: "Your account is pending Boss approval. You will be notified." 
+        description: "Your account is pending Boss approval. You will be redirected to the status page." 
       });
       
-      router.push("/login");
+      router.replace("/login");
     } catch (error: any) {
       toast({ 
         variant: "destructive", 
@@ -88,7 +88,7 @@ export default function SignupPage() {
               <UserPlus className="w-7 h-7 text-white" />
             </div>
             <div className="space-y-1">
-              <CardTitle className="text-3xl font-bold tracking-tighter text-white">ENROLLMENT</CardTitle>
+              <CardTitle className="text-3xl font-bold tracking-tighter text-white uppercase">Enrollment</CardTitle>
               <CardDescription className="text-amber-500 font-bold uppercase tracking-[0.2em] text-[10px]">
                 Request Staff Clearance
               </CardDescription>
@@ -141,7 +141,7 @@ export default function SignupPage() {
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (
                   <>
                     <UserPlus className="w-4 h-4" />
-                    Submit Request
+                    Sign Up
                   </>
                 )}
               </Button>
@@ -151,7 +151,7 @@ export default function SignupPage() {
               <p className="text-xs text-muted-foreground">
                 Existing personnel?{" "}
                 <Link href="/login" className="text-primary font-bold hover:underline inline-flex items-center gap-1">
-                  <LogIn className="w-3 h-3" /> Authenticate here
+                  <LogIn className="w-3 h-3" /> Sign In
                 </Link>
               </p>
             </div>
