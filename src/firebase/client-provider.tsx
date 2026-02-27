@@ -1,12 +1,17 @@
 'use client';
 
 import React, { ReactNode, useEffect, useState } from 'react';
-import { initializeFirebase } from './index';
+import { initializeFirebase } from './init';
 import { FirebaseProvider } from './provider';
 import { FirebaseApp } from 'firebase/app';
 import { Firestore } from 'firebase/firestore';
 import { Auth } from 'firebase/auth';
+import { Loader2 } from 'lucide-react';
 
+/**
+ * Ensures Firebase is initialized only once on the client side.
+ * Renders a minimal loader during the initial setup to prevent hydration mismatches.
+ */
 export function FirebaseClientProvider({ children }: { children: ReactNode }) {
   const [instances, setInstances] = useState<{
     firebaseApp: FirebaseApp;
@@ -19,7 +24,13 @@ export function FirebaseClientProvider({ children }: { children: ReactNode }) {
     setInstances({ firebaseApp, firestore, auth });
   }, []);
 
-  if (!instances) return null;
+  if (!instances) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-primary animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <FirebaseProvider
