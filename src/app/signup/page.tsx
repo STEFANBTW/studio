@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { ShieldAlert, Loader2, UserPlus, LogIn, ShieldCheck } from "lucide-react";
+import { ShieldAlert, Loader2, UserPlus, LogIn, ShieldCheck, Info } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
@@ -63,7 +63,7 @@ export default function SignupPage() {
         });
         toast({ 
           title: "Enrollment Requested", 
-          description: "Your staff account is pending Boss approval." 
+          description: "Your staff account is pending Boss approval. Redirecting to login." 
         });
       } else {
         toast({ 
@@ -113,7 +113,7 @@ export default function SignupPage() {
                   placeholder="Personnel Name" 
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="bg-slate-950 border-white/10 h-12 text-white"
+                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/30"
                   required
                 />
               </div>
@@ -123,7 +123,7 @@ export default function SignupPage() {
                   placeholder="Internal Email (@orient.com)" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="bg-slate-950 border-white/10 h-12 text-white"
+                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/30"
                   required
                 />
               </div>
@@ -133,7 +133,7 @@ export default function SignupPage() {
                   placeholder="Passphrase" 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-slate-950 border-white/10 h-12 text-white"
+                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-muted-foreground/30"
                   required
                 />
               </div>
@@ -163,6 +163,16 @@ export default function SignupPage() {
                   </Select>
                 </div>
               </div>
+              
+              <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl mb-2">
+                <div className="flex gap-2">
+                  <Info className="w-4 h-4 text-amber-500 shrink-0" />
+                  <p className="text-[10px] text-amber-500 font-bold uppercase tracking-wider leading-relaxed">
+                    Prototypes Note: Boss accounts are automatically activated. Staff/HODs require Boss approval.
+                  </p>
+                </div>
+              </div>
+
               <Button type="submit" disabled={loading} className="w-full h-12 bg-amber-500 hover:bg-amber-600 text-white font-bold uppercase tracking-widest text-xs gap-2">
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (
                   <>
@@ -173,7 +183,7 @@ export default function SignupPage() {
               </Button>
             </form>
             
-            <div className="mt-8 text-center">
+            <div className="mt-8 text-center border-t border-white/5 pt-6">
               <p className="text-xs text-muted-foreground uppercase tracking-widest">
                 Registered personnel?{" "}
                 <Link href="/login" className="text-primary font-bold hover:underline inline-flex items-center gap-1">

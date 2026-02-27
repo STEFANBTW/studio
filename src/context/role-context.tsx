@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
@@ -38,7 +39,10 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!auth || !firestore) return;
+    if (!auth || !firestore) {
+      setLoading(false);
+      return;
+    }
 
     const unsubscribe = onAuthStateChanged(auth, async (authUser) => {
       setUser(authUser);
@@ -49,10 +53,11 @@ export function RoleProvider({ children }: { children: ReactNode }) {
           if (docSnap.exists()) {
             setProfile(docSnap.data() as UserProfile);
           } else {
+            console.warn("Auth user found but Firestore profile missing. Redirecting/handling as pending.");
             setProfile(null);
           }
         } catch (e) {
-          console.error("Error fetching user profile:", e);
+          console.error("Critical: Error fetching user profile:", e);
           setProfile(null);
         }
       } else {
@@ -74,7 +79,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   };
 
   const getRoleTitle = () => {
-    if (!profile) return 'Guest';
+    if (!profile) return 'Guest / Unverified';
     switch (role) {
       case 'admin_boss': return 'CEO / General Manager';
       case 'admin_head': return `Head of ${division.charAt(0).toUpperCase() + division.slice(1)}`;
