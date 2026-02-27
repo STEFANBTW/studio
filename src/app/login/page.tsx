@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -7,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { ShieldCheck, Loader2, LogIn, ShieldAlert, LogOut } from "lucide-react";
+import { ShieldCheck, Loader2, LogIn, ShieldAlert, LogOut, Info } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
@@ -35,12 +36,17 @@ export default function LoginPage() {
     try {
       await signInWithEmailAndPassword(auth, email, password);
       toast({ title: "Welcome Back", description: "Authenticated successfully." });
-      // Redirect handled by useEffect above for active users
     } catch (error: any) {
+      let message = "Check your credentials and try again.";
+      if (error.code === 'auth/user-not-found') {
+        message = "Account not found. Please Sign Up first.";
+      } else if (error.code === 'auth/wrong-password') {
+        message = "Incorrect passphrase.";
+      }
       toast({ 
         variant: "destructive", 
-        title: "Authentication Failed", 
-        description: error.message 
+        title: "Access Denied", 
+        description: message 
       });
     } finally {
       setLoading(false);
@@ -52,10 +58,9 @@ export default function LoginPage() {
     await signOut(auth);
   };
 
-  // Handle Pending State Feedback
   if (user && profile?.status === 'pending') {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6 overflow-hidden relative">
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6 overflow-hidden relative font-body">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-amber-500/10 rounded-full blur-[120px] pointer-events-none" />
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md">
           <Card className="bg-slate-900/40 border-amber-500/20 backdrop-blur-2xl shadow-2xl">
@@ -76,7 +81,7 @@ export default function LoginPage() {
               </p>
               <Button onClick={handleSignOut} variant="outline" className="w-full border-white/10 text-xs font-bold uppercase tracking-widest gap-2">
                 <LogOut className="w-4 h-4" />
-                Sign Out & Return
+                Return to Login
               </Button>
             </CardContent>
           </Card>
@@ -86,7 +91,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6 overflow-hidden relative">
+    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6 overflow-hidden relative font-body">
       <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
       
       <motion.div 
@@ -101,13 +106,13 @@ export default function LoginPage() {
               <LogIn className="w-7 h-7 text-primary-foreground" />
             </div>
             <div className="space-y-1">
-              <CardTitle className="text-3xl font-bold tracking-tighter text-white">ORIENT</CardTitle>
+              <CardTitle className="text-3xl font-bold tracking-tighter text-white uppercase">Orient</CardTitle>
               <CardDescription className="text-primary font-bold uppercase tracking-[0.2em] text-[10px]">
-                Internal Ops Command
+                Internal Command Portal
               </CardDescription>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-6">
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
                 <Input 
@@ -115,17 +120,17 @@ export default function LoginPage() {
                   placeholder="name@orient.com" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="bg-slate-950 border-white/10 h-12"
+                  className="bg-slate-950 border-white/10 h-12 text-white"
                   required
                 />
               </div>
               <div className="space-y-2">
                 <Input 
                   type="password" 
-                  placeholder="••••••••" 
+                  placeholder="Passphrase" 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-slate-950 border-white/10 h-12"
+                  className="bg-slate-950 border-white/10 h-12 text-white"
                   required
                 />
               </div>
@@ -139,11 +144,17 @@ export default function LoginPage() {
               </Button>
             </form>
             
-            <div className="mt-8 text-center">
-              <p className="text-xs text-muted-foreground">
-                Don't have an account?{" "}
+            <div className="pt-4 border-t border-white/5 space-y-4">
+              <div className="flex items-start gap-3 p-3 bg-white/5 rounded-lg border border-white/5">
+                <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                <div className="text-[10px] text-muted-foreground leading-relaxed uppercase tracking-wider">
+                  <span className="text-white font-bold">Protocol:</span> You must <Link href="/signup" className="text-primary font-bold hover:underline">Sign Up</Link> before attempting to log in. Use the provided test credentials (e.g., boss1@orient.com) to initialize your session.
+                </div>
+              </div>
+              <p className="text-center text-xs text-muted-foreground">
+                First time?{" "}
                 <Link href="/signup" className="text-primary font-bold hover:underline">
-                  Sign Up
+                  Request Enrollment
                 </Link>
               </p>
             </div>
