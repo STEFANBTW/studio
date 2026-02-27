@@ -1,6 +1,6 @@
 import type {Metadata} from 'next';
 import './globals.css';
-import { FirebaseClientProvider } from '@/firebase';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { RoleProvider } from '@/context/role-context';
 
 export const metadata: Metadata = {

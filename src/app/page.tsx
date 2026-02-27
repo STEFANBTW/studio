@@ -8,19 +8,19 @@ import { Loader2 } from 'lucide-react';
 /**
  * Root Landing Page
  * Handles initial redirection based on authentication and approval status.
+ * Defensive rendering ensures it waits for RoleProvider to stabilize.
  */
 export default function Home() {
   const { user, profile, loading } = useRoles();
   const router = useRouter();
 
   useEffect(() => {
-    // Only proceed if the RoleProvider has finished checking auth and fetching the profile
     if (loading) return;
 
     if (!user) {
       router.replace('/login');
     } else if (profile?.status === 'pending') {
-      // Authenticated but not yet approved by a Boss
+      // Authenticated but not yet approved by a Boss - redirect to login which handles "Pending" status
       router.replace('/login'); 
     } else {
       // Active staff/admin session

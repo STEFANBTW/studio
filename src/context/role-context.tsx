@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import { useAuth, useFirestore, useDoc } from '@/firebase';
+import { useAuth, useFirestore } from '@/firebase/provider';
 import { doc, getDoc } from 'firebase/firestore';
 import { onAuthStateChanged, User } from 'firebase/auth';
 
@@ -30,23 +30,29 @@ interface RoleContextType {
 const RoleContext = createContext<RoleContextType | undefined>(undefined);
 
 export function RoleProvider({ children }: { children: ReactNode }) {
-  const { auth } = useAuth();
-  const { firestore } = useFirestore();
+  const auth = useAuth();
+  const firestore = useFirestore();
+  
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!auth) return;
+    if (!auth || !firestore) return;
 
     const unsubscribe = onAuthStateChanged(auth, async (authUser) => {
       setUser(authUser);
-      if (authUser && firestore) {
-        const docRef = doc(firestore, 'users', authUser.uid);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          setProfile(docSnap.data() as UserProfile);
-        } else {
+      if (authUser) {
+        try {
+          const docRef = doc(firestore, 'users', authUser.uid);
+          const docSnap = await getDoc(docRef);
+          if (docSnap.exists()) {
+            setProfile(docSnap.data() as UserProfile);
+          } else {
+            setProfile(null);
+          }
+        } catch (e) {
+          console.error("Error fetching user profile:", e);
           setProfile(null);
         }
       } else {

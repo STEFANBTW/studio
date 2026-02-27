@@ -7,7 +7,7 @@ import { firebaseConfig } from './config';
 
 /**
  * Initializes Firebase services idempotently.
- * This is separated from the barrel file to avoid circular dependencies.
+ * Separated from the barrel file to prevent circular dependencies during bundling.
  */
 export function initializeFirebase() {
   const firebaseApp = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
