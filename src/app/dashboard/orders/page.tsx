@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useRoles } from "@/context/role-context";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Printer, Search, Filter, Download, MoreHorizontal, ChefHat, ShoppingBasket, Gamepad2, Pizza } from "lucide-react";
+import { Printer, Search, Filter, Download, MoreHorizontal, ChefHat, ShoppingBasket, Gamepad2, Pizza, Droplets, Wine, Store } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
 
@@ -17,22 +18,34 @@ const fadeInUp = {
 };
 
 const initialOrders = [
-  { id: "ORD-9842", customer: "Sophia Chen", division: "Bakery", total: "₦12,500", status: "Preparing", time: "12:45 PM", items: ["Artisan Sourdough", "Macaron Box (12)"] },
-  { id: "ORD-9843", customer: "James Miller", division: "Supermarket", total: "₦45,200", status: "Pending", time: "12:48 PM", items: ["Organic Produce Box", "Premium Olive Oil"] },
-  { id: "ORD-9844", customer: "Fatima Al-Sayed", division: "Dining", total: "₦85,000", status: "Delivered", time: "11:30 AM", items: ["Chef's Tasting Menu x2"] },
-  { id: "ORD-9845", customer: "David K.", division: "Games", total: "₦5,500", status: "Delivered", time: "10:15 AM", items: ["VIP Lounge Pass"] },
-  { id: "ORD-9846", customer: "Elena Rossi", division: "Bakery", total: "₦8,900", status: "Preparing", time: "1:05 PM", items: ["Almond Croissant x4", "Hot Chocolate"] },
+  { id: "ORD-9842", customer: "Sophia Chen", division: "bakery", total: "12,500", status: "Preparing", time: "12:45 PM", items: ["Artisan Sourdough", "Macaron Box (12)"] },
+  { id: "ORD-9843", customer: "James Miller", division: "market", total: "45,200", status: "Pending", time: "12:48 PM", items: ["Organic Produce Box", "Premium Olive Oil"] },
+  { id: "ORD-9844", customer: "Fatima Al-Sayed", division: "dining", total: "85,000", status: "Delivered", time: "11:30 AM", items: ["Chef's Tasting Menu x2"] },
+  { id: "ORD-9845", customer: "David K.", division: "games", total: "5,500", status: "Delivered", time: "10:15 AM", items: ["VIP Lounge Pass"] },
+  { id: "ORD-9846", customer: "Elena Rossi", division: "bakery", total: "8,900", status: "Preparing", time: "1:05 PM", items: ["Almond Croissant x4", "Hot Chocolate"] },
+  { id: "ORD-9847", customer: "Marcus T.", division: "water", total: "1,500", status: "Pending", time: "2:15 PM", items: ["18L Refill x3"] },
+  { id: "ORD-9848", customer: "Linda G.", division: "lounge", total: "35,000", status: "Delivered", time: "9:00 PM", items: ["Veuve Clicquot", "Signature Platter"] },
 ];
 
 const divisionIcons: Record<string, any> = {
-  Bakery: ChefHat,
-  Supermarket: ShoppingBasket,
-  Dining: Pizza,
-  Games: Gamepad2
+  bakery: ChefHat,
+  market: Store,
+  dining: Pizza,
+  games: Gamepad2,
+  water: Droplets,
+  lounge: Wine
 };
 
 export default function OrdersPage() {
+  const { division, role } = useRoles();
   const [selectedOrder, setSelectedOrder] = useState<typeof initialOrders[0] | null>(null);
+
+  const isGlobal = division === 'global';
+  
+  // Filter orders based on active division if not in Global/Boss view
+  const filteredOrders = initialOrders.filter(order => 
+    isGlobal ? true : order.division === division
+  );
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto">
@@ -42,7 +55,9 @@ export default function OrdersPage() {
       >
         <div>
           <h1 className="text-3xl font-bold text-white tracking-tight">Orders</h1>
-          <p className="text-muted-foreground mt-1 font-code text-xs uppercase tracking-wider">Operational Queue & Logistics</p>
+          <p className="text-muted-foreground mt-1 font-code text-xs uppercase tracking-wider">
+            {isGlobal ? "Global Operational Queue & Logistics" : `${division.toUpperCase()} Queue & Logistics`}
+          </p>
         </div>
         <div className="flex items-center gap-3">
           <Button variant="outline" className="bg-slate-900 border-white/5 text-xs h-9">
@@ -86,26 +101,28 @@ export default function OrdersPage() {
             <TableRow className="border-white/5 hover:bg-transparent">
               <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground py-4">Order ID</TableHead>
               <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Customer</TableHead>
-              <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Division</TableHead>
+              {isGlobal && <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Division</TableHead>}
               <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Total</TableHead>
               <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Status</TableHead>
               <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {initialOrders.map((order) => {
+            {filteredOrders.map((order) => {
               const Icon = divisionIcons[order.division] || ShoppingBasket;
               return (
                 <TableRow key={order.id} className="border-white/5 hover:bg-white/[0.02] group transition-colors">
                   <TableCell className="font-code font-bold text-primary py-4">{order.id}</TableCell>
                   <TableCell className="text-white font-medium">{order.customer}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Icon className="w-3.5 h-3.5 text-muted-foreground" />
-                      <span className="text-xs text-slate-300">{order.division}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="font-code text-white">{order.total}</TableCell>
+                  {isGlobal && (
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Icon className="w-3.5 h-3.5 text-muted-foreground" />
+                        <span className="text-xs text-slate-300 capitalize">{order.division}</span>
+                      </div>
+                    </TableCell>
+                  )}
+                  <TableCell className="font-code text-white">₦{order.total}</TableCell>
                   <TableCell>
                     <Badge 
                       variant="outline" 
@@ -147,7 +164,7 @@ export default function OrdersPage() {
                           </div>
                           <div className="flex justify-between">
                             <span className="text-muted-foreground">Division:</span>
-                            <span>{selectedOrder?.division}</span>
+                            <span className="capitalize">{selectedOrder?.division}</span>
                           </div>
                           <div className="border-t border-dashed border-white/20 pt-4 space-y-2">
                             <span className="text-muted-foreground block mb-1">Items:</span>
@@ -160,7 +177,7 @@ export default function OrdersPage() {
                           </div>
                           <div className="border-t border-white/20 pt-4 flex justify-between font-bold text-lg text-primary">
                             <span>TOTAL</span>
-                            <span>{selectedOrder?.total}</span>
+                            <span>₦{selectedOrder?.total}</span>
                           </div>
                           <div className="text-center text-[10px] text-muted-foreground py-4 border-t border-dashed border-white/20">
                             THANK YOU FOR CHOOSING ORIENT
