@@ -1,7 +1,7 @@
 "use client";
 
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
-import { LayoutDashboard, ShoppingCart, Box, Users, BarChart3, ShieldCheck, Inbox, Droplets, Utensils, Gamepad2, Wine, ChefHat, Store, Bell, LogOut, Settings } from "lucide-react";
+import { LayoutDashboard, ShoppingCart, Box, Users, BarChart3, ShieldCheck, Inbox, Droplets, Utensils, Gamepad2, Wine, ChefHat, Store, Bell, LogOut, Settings, LogIn } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { RoleProvider, useRoles } from "@/context/role-context";
@@ -162,6 +162,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </div>
               </div>
               <div className="flex items-center gap-6">
+                <Link href="/login" className="flex items-center gap-2 group p-2 rounded-lg hover:bg-white/5 transition-colors">
+                  <LogIn className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground group-hover:text-primary transition-colors hidden md:block">Login Portal</span>
+                </Link>
+                <div className="h-8 w-px bg-white/10" />
                 <div className="relative group cursor-pointer">
                   <Bell className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
                   <span className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full ring-4 ring-slate-950" />
