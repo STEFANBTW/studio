@@ -1,178 +1,98 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { useAuth } from "@/firebase";
-import { signInWithEmailAndPassword, signOut } from "firebase/auth";
-import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { ShieldCheck, Loader2, LogIn, ShieldAlert, LogOut, Key, AlertCircle } from "lucide-react";
-import Link from "next/link";
-import { toast } from "@/hooks/use-toast";
-import { motion, AnimatePresence } from "framer-motion";
-import { useRoles } from "@/context/role-context";
+import { useRouter } from 'next/navigation';
+import { useRoles, MOCK_PERSONAS, type UserProfile } from '@/context/role-context';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { ShieldCheck, LogIn, Building2, UserCircle } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const auth = useAuth();
-  const { user, profile, loading: profileLoading } = useRoles();
+  const { setCurrentUser } = useRoles();
   const router = useRouter();
 
-  useEffect(() => {
-    if (!profileLoading && user && profile && profile.status === 'active') {
-      router.replace("/dashboard");
-    }
-  }, [user, profile, profileLoading, router]);
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!auth) return;
-    setLoading(true);
-    
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      toast({ title: "Verification Successful", description: "Identity confirmed. Accessing matrix..." });
-    } catch (error: any) {
-      console.error(error);
-      let message = "Check your credentials and try again.";
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
-        message = "Personnel not found. Please enroll first.";
-      } else if (error.code === 'auth/wrong-password') {
-        message = "Invalid passphrase. Access denied.";
-      }
-      toast({ variant: "destructive", title: "Access Denied", description: message });
-    } finally {
-      setLoading(false);
-    }
+  const handlePersonaSelect = (persona: UserProfile) => {
+    setCurrentUser(persona);
+    router.push('/dashboard');
   };
-
-  const handleSignOut = async () => {
-    if (!auth) return;
-    await signOut(auth);
-  };
-
-  if (user && profile?.status === 'pending') {
-    return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6 relative font-body">
-        <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md">
-          <Card className="bg-slate-900/40 border-primary/20 backdrop-blur-2xl shadow-2xl">
-            <CardHeader className="space-y-4 text-center pb-8">
-              <div className="mx-auto bg-primary/20 w-12 h-12 rounded-xl flex items-center justify-center border border-primary/30 text-primary">
-                <ShieldAlert className="w-7 h-7" />
-              </div>
-              <div className="space-y-1">
-                <CardTitle className="text-2xl font-bold tracking-tighter text-white uppercase">Clearance Pending</CardTitle>
-                <CardDescription className="text-primary/60 font-bold uppercase tracking-[0.1em] text-[10px]">
-                  Executive Review Required
-                </CardDescription>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-6 text-center">
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Identity verified for <span className="text-white font-bold">{user.email}</span>.<br/>Your division clearance is awaiting Boss approval.
-              </p>
-              <div className="p-4 bg-slate-950/50 border border-white/5 rounded-lg text-left">
-                <p className="text-[10px] text-muted-foreground uppercase font-bold mb-2 flex items-center gap-2">
-                  <Key className="w-3 h-3 text-primary" /> Verification Steps:
-                </p>
-                <p className="text-[10px] text-white/80 leading-tight uppercase tracking-widest">
-                  1. Log in as a Boss (e.g. boss1@orient.com)<br/>
-                  2. Navigate to "Approval Center"<br/>
-                  3. Activate your staff credentials
-                </p>
-              </div>
-              <Button onClick={handleSignOut} variant="outline" className="w-full border-white/10 text-xs font-bold uppercase tracking-widest gap-2 h-12 hover:bg-white/5">
-                <LogOut className="w-4 h-4" />
-                Return to Login
-              </Button>
-            </CardContent>
-          </Card>
-        </motion.div>
-      </div>
-    );
-  }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6 relative font-body overflow-hidden">
-      <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
-      
-      <motion.div 
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.4 }}
-        className="w-full max-w-md"
-      >
-        <Card className="bg-slate-900/40 border-white/5 backdrop-blur-2xl shadow-2xl overflow-hidden">
-          <CardHeader className="space-y-4 text-center pb-8">
-            <div className="mx-auto bg-primary w-12 h-12 rounded-xl flex items-center justify-center shadow-2xl shadow-primary/30">
-              <LogIn className="w-7 h-7 text-primary-foreground" />
-            </div>
-            <div className="space-y-1">
-              <CardTitle className="text-3xl font-bold tracking-tighter text-white uppercase font-headline">Orient</CardTitle>
-              <CardDescription className="text-primary/70 font-bold uppercase tracking-[0.2em] text-[10px]">
-                Internal Command Portal
-              </CardDescription>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="p-4 bg-primary/5 border border-primary/10 rounded-xl">
-              <div className="flex gap-3">
-                <AlertCircle className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                <p className="text-[10px] text-primary/80 font-bold uppercase tracking-widest leading-normal">
-                  Note: Enroll via the 'Sign Up' page first. All personnel must be provisioned before signing in.
-                </p>
-              </div>
-            </div>
+    <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-6 relative overflow-hidden font-body">
+      {/* Background Glows */}
+      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-accent/5 rounded-full blur-[120px] pointer-events-none" />
 
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div className="space-y-2">
-                <Input 
-                  type="email" 
-                  placeholder="Personnel Email" 
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-white/70 focus:ring-primary"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Input 
-                  type="password" 
-                  placeholder="Passphrase" 
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="bg-slate-950 border-white/10 h-12 text-white placeholder:text-white/70 focus:ring-primary"
-                  required
-                />
-              </div>
-              <Button 
-                type="submit" 
-                disabled={loading || profileLoading} 
-                className="w-full h-12 bg-primary text-primary-foreground font-bold uppercase tracking-widest text-xs gap-2 transition-all hover:bg-primary/90"
-              >
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (
-                  <>
-                    <LogIn className="w-4 h-4" />
-                    Sign In
-                  </>
-                )}
-              </Button>
-            </form>
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="w-full max-w-2xl space-y-8 relative z-10"
+      >
+        <div className="text-center space-y-2">
+          <div className="mx-auto w-16 h-16 bg-primary rounded-2xl flex items-center justify-center shadow-2xl shadow-primary/40 mb-6">
+            <ShieldCheck className="w-10 h-10 text-primary-foreground" />
+          </div>
+          <h1 className="text-5xl font-bold tracking-tighter text-white uppercase font-headline italic">ORIENT</h1>
+          <p className="text-primary font-bold uppercase tracking-[0.3em] text-[10px]">Omni Command Center • v2.0</p>
+        </div>
+
+        <Card className="bg-slate-900/40 border-white/5 backdrop-blur-2xl shadow-2xl overflow-hidden">
+          <CardHeader className="text-center pb-8 border-b border-white/5">
+            <CardTitle className="text-xl font-bold text-white tracking-tight">Identity Verification</CardTitle>
+            <CardDescription className="text-muted-foreground text-xs uppercase tracking-widest font-bold">
+              Select a Test Persona to Authorize Session
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {MOCK_PERSONAS.map((persona) => (
+                <button
+                  key={persona.id}
+                  onClick={() => handlePersonaSelect(persona)}
+                  className="group relative flex items-center gap-4 p-4 bg-slate-950/50 border border-white/5 rounded-xl hover:border-primary/50 transition-all text-left"
+                >
+                  <Avatar className="h-12 w-12 border border-white/10 bg-primary/10 text-primary font-bold">
+                    <AvatarFallback>{persona.avatar}</AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-bold text-white truncate">{persona.name}</p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <Badge variant="outline" className="text-[8px] uppercase tracking-tighter bg-white/5 border-none">
+                        {persona.role.replace('admin_', '')}
+                      </Badge>
+                      <span className="text-[9px] text-muted-foreground uppercase font-bold truncate">
+                        {persona.division}
+                      </span>
+                    </div>
+                  </div>
+                  <LogIn className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                </button>
+              ))}
+            </div>
             
-            <div className="pt-6 border-t border-white/5 text-center">
-              <p className="text-xs text-muted-foreground uppercase tracking-widest">
-                Not provisioned?{" "}
-                <Link href="/signup" className="text-primary font-bold hover:underline transition-colors">
-                  Sign Up
-                </Link>
-              </p>
+            <div className="mt-8 pt-8 border-t border-white/5 grid grid-cols-2 gap-4">
+              <div className="flex items-center gap-3 p-4 bg-white/5 rounded-xl border border-white/5">
+                <Building2 className="w-5 h-5 text-primary" />
+                <div>
+                  <p className="text-[10px] font-bold text-white uppercase tracking-widest">6 Divisions</p>
+                  <p className="text-[9px] text-muted-foreground">Isolated Workflows</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 p-4 bg-white/5 rounded-xl border border-white/5">
+                <UserCircle className="w-5 h-5 text-accent" />
+                <div>
+                  <p className="text-[10px] font-bold text-white uppercase tracking-widest">RBAC Enabled</p>
+                  <p className="text-[9px] text-muted-foreground">Approval Engine Active</p>
+                </div>
+              </div>
             </div>
           </CardContent>
         </Card>
+
+        <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest">
+          Orient Corporate Governance Protocol • Encrypted Session
+        </p>
       </motion.div>
     </div>
   );
