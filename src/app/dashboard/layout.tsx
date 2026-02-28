@@ -68,34 +68,34 @@ const divisionIcons: Record<string, any> = {
 
 const divisionModules: Record<string, any[]> = {
   bakery: [
-    { id: 'production', label: 'Baking Queue', icon: Timer },
+    { id: 'production', label: 'Baking Status', icon: Timer },
     { id: 'catalog', label: 'Pastry Menu', icon: ShoppingBasket },
     { id: 'configurator', label: 'Cake Orders', icon: Palette },
   ],
   dining: [
-    { id: 'menu', label: 'Menu Editor', icon: ChefHat },
-    { id: 'sommelier', label: 'Wine Vault', icon: WineIcon },
-    { id: 'reservations', label: 'Table Map', icon: Calendar },
+    { id: 'menu', label: 'Menu List', icon: ChefHat },
+    { id: 'sommelier', label: 'Wine List', icon: WineIcon },
+    { id: 'reservations', label: 'Tables', icon: Calendar },
   ],
   games: [
-    { id: 'hardware', label: 'Rig Status', icon: Monitor },
+    { id: 'hardware', label: 'Rig Map', icon: Monitor },
     { id: 'tournament', label: 'Matches', icon: Trophy },
-    { id: 'library', label: 'Games', icon: Gamepad2 },
+    { id: 'library', label: 'Game List', icon: Gamepad2 },
   ],
   lounge: [
-    { id: 'lab', label: 'Drinks Lab', icon: Zap },
+    { id: 'lab', label: 'Drink Lab', icon: Zap },
     { id: 'menu', label: 'Bar Menu', icon: WineIcon },
     { id: 'bookings', label: 'VIP Guests', icon: Users },
   ],
   market: [
-    { id: 'inventory', label: 'Stock Master', icon: Box },
-    { id: 'ai', label: 'AI Analytics', icon: Cpu },
+    { id: 'inventory', label: 'Stock List', icon: Box },
+    { id: 'ai', label: 'AI Helper', icon: Cpu },
     { id: 'wholesale', label: 'Bulk Orders', icon: ShoppingCart },
   ],
   water: [
-    { id: 'quality', label: 'Quality Audit', icon: ShieldCheck },
-    { id: 'logistics', label: 'Delivery Hub', icon: Truck },
-    { id: 'impact', label: 'Sustainability', icon: BarChart3 },
+    { id: 'quality', label: 'Quality Check', icon: ShieldCheck },
+    { id: 'logistics', label: 'Deliveries', icon: Truck },
+    { id: 'impact', label: 'Social Stats', icon: BarChart3 },
   ],
 };
 
@@ -151,43 +151,45 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-white font-body text-slate-900">
-        <Sidebar className="border-r border-slate-200 bg-slate-50/50">
-          <SidebarHeader className="p-6">
+      <div className="flex min-h-screen w-full bg-slate-50 font-body text-slate-900">
+        <Sidebar className="border-r border-slate-200 bg-white" collapsible="icon">
+          <SidebarHeader className="p-4 md:p-6">
             <div className="flex items-center gap-3">
-              <div className="bg-primary p-2 rounded-lg shadow-md shadow-primary/20">
+              <div className="bg-primary p-2 rounded-lg shadow-md shadow-primary/20 shrink-0">
                 <ShieldCheck className="w-5 h-5 text-white" />
               </div>
-              <div className="min-w-0">
+              <div className="min-w-0 group-data-[collapsible=icon]:hidden">
                 <h1 className="text-lg font-bold tracking-tight text-slate-900 leading-none">ORIENT</h1>
                 <p className="text-[9px] text-primary font-bold uppercase tracking-[0.2em] mt-1">Management Portal</p>
               </div>
             </div>
           </SidebarHeader>
 
-          <SidebarContent className="px-4">
+          <SidebarContent className="px-2 md:px-4">
             <SidebarGroup>
-              <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-2">
-                General
+              <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-2 group-data-[collapsible=icon]:hidden">
+                Overview
               </SidebarGroupLabel>
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild isActive={pathname === '/dashboard'} className="h-10 rounded-lg mb-1 data-[active=true]:bg-primary data-[active=true]:text-white">
+                  <SidebarMenuButton asChild isActive={pathname === '/dashboard'} className="h-11 rounded-lg mb-1 data-[active=true]:bg-primary data-[active=true]:text-white">
                     <Link href="/dashboard" className="flex items-center gap-3 px-3">
                       <LayoutDashboard className="w-4 h-4" />
-                      <span className="font-bold text-[10px] uppercase tracking-widest">{isBoss ? "Company Overview" : "My Dashboard"}</span>
+                      <span className="font-bold text-[10px] uppercase tracking-widest group-data-[collapsible=icon]:hidden">
+                        {isBoss ? "Global Dashboard" : "My Workspace"}
+                      </span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
 
                 {(isBoss || currentUser.role === 'admin_head') && (
                   <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={pathname === '/dashboard/inbox'} className="h-10 rounded-lg mb-1 data-[active=true]:bg-primary data-[active=true]:text-white">
+                    <SidebarMenuButton asChild isActive={pathname === '/dashboard/inbox'} className="h-11 rounded-lg mb-1 data-[active=true]:bg-primary data-[active=true]:text-white">
                       <Link href="/dashboard/inbox" className="flex items-center gap-3 px-3">
                         <Inbox className="w-4 h-4" />
-                        <span className="font-bold text-[10px] uppercase tracking-widest">Approvals</span>
+                        <span className="font-bold text-[10px] uppercase tracking-widest group-data-[collapsible=icon]:hidden">Approvals</span>
                         {pendingCount > 0 && (
-                          <Badge className="ml-auto bg-primary-foreground text-primary text-[8px] h-4 min-w-[1rem] px-1 border-none font-bold">
+                          <Badge className="ml-auto bg-primary-foreground text-primary text-[8px] h-4 min-w-[1rem] px-1 border-none font-bold group-data-[collapsible=icon]:hidden">
                             {pendingCount}
                           </Badge>
                         )}
@@ -200,8 +202,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
             {activeDivisionContext && divisionModules[activeDivisionContext] && (
               <SidebarGroup className="mt-4">
-                <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-primary mb-2">
-                  {activeDivisionContext.toUpperCase()} OPERATIONS
+                <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-primary mb-2 group-data-[collapsible=icon]:hidden">
+                  {activeDivisionContext.toUpperCase()} MENU
                 </SidebarGroupLabel>
                 <SidebarMenu>
                   {divisionModules[activeDivisionContext].map((module) => (
@@ -209,12 +211,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                       <SidebarMenuButton 
                         isActive={activeModule === module.id}
                         onClick={() => setActiveModule(module.id)}
-                        className="h-10 rounded-lg mb-1 data-[active=true]:bg-primary data-[active=true]:text-white"
+                        className="h-11 rounded-lg mb-1 data-[active=true]:bg-primary data-[active=true]:text-white"
                       >
                         <div className="flex items-center gap-3 px-3 w-full">
                           <module.icon className="w-4 h-4" />
-                          <span className="font-bold text-[10px] uppercase tracking-widest truncate">{module.label}</span>
-                          {activeModule === module.id && <ChevronRight className="ml-auto w-3 h-3" />}
+                          <span className="font-bold text-[10px] uppercase tracking-widest truncate group-data-[collapsible=icon]:hidden">{module.label}</span>
+                          {activeModule === module.id && <ChevronRight className="ml-auto w-3 h-3 group-data-[collapsible=icon]:hidden" />}
                         </div>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -225,7 +227,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
             {isBoss && (
               <SidebarGroup className="mt-4">
-                <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-2">
+                <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-2 group-data-[collapsible=icon]:hidden">
                   View Divisions
                 </SidebarGroupLabel>
                 <SidebarMenu>
@@ -237,11 +239,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         <SidebarMenuButton 
                           asChild
                           isActive={pathname === href}
-                          className="h-10 rounded-lg mb-1 data-[active=true]:bg-slate-200 data-[active=true]:text-slate-900"
+                          className="h-11 rounded-lg mb-1 data-[active=true]:bg-slate-200 data-[active=true]:text-slate-900"
                         >
                           <Link href={href} className="flex items-center gap-3 px-3 w-full">
                             <Icon className="w-4 h-4" />
-                            <span className="font-bold text-[10px] uppercase tracking-widest truncate">{div}</span>
+                            <span className="font-bold text-[10px] uppercase tracking-widest truncate group-data-[collapsible=icon]:hidden">{div}</span>
                           </Link>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
@@ -252,14 +254,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             )}
           </SidebarContent>
 
-          <div className="mt-auto p-6 border-t border-slate-200 bg-slate-100/50">
+          <div className="mt-auto p-4 md:p-6 border-t border-slate-200">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <div className="flex items-center gap-3 cursor-pointer group hover:bg-slate-200/50 p-2 rounded-xl transition-colors">
-                  <Avatar className="h-8 w-8 border border-slate-200">
+                <div className="flex items-center gap-3 cursor-pointer group hover:bg-slate-100 p-2 rounded-xl transition-colors">
+                  <Avatar className="h-9 w-9 border border-slate-200">
                     <AvatarFallback className="bg-primary text-white font-bold text-[10px]">{currentUser.avatar}</AvatarFallback>
                   </Avatar>
-                  <div className="flex flex-col min-w-0">
+                  <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
                     <span className="text-[10px] font-bold text-slate-900 truncate uppercase tracking-tight">{currentUser.name}</span>
                     <span className="text-[8px] text-slate-500 uppercase font-bold tracking-widest truncate">
                       {currentUser.role.split('_')[1]}
@@ -267,8 +269,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   </div>
                 </div>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 bg-white border-slate-200 text-slate-900">
-                <DropdownMenuLabel className="text-[10px] uppercase font-bold tracking-widest">Account</DropdownMenuLabel>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="text-[10px] uppercase font-bold tracking-widest">Profile</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem 
                   onClick={handleLogout}
@@ -281,16 +283,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
         </Sidebar>
 
-        <SidebarInset className="flex-1 flex flex-col bg-white">
-          <header className="h-16 flex items-center justify-between px-8 border-b border-slate-200 bg-white sticky top-0 z-50 professional-shadow">
-            <div className="flex items-center gap-6">
-              <SidebarTrigger className="text-slate-400 hover:text-primary transition-colors h-9 w-9 border border-slate-200 rounded-lg" />
-              <div className="h-5 w-px bg-slate-200" />
+        <SidebarInset className="flex-1 flex flex-col bg-slate-50 max-w-full overflow-hidden">
+          <header className="h-16 flex items-center justify-between px-4 md:px-8 border-b border-slate-200 bg-white sticky top-0 z-50">
+            <div className="flex items-center gap-3 md:gap-6">
+              <SidebarTrigger className="text-slate-400 hover:text-primary h-9 w-9 border border-slate-200 rounded-lg shrink-0" />
+              <div className="h-5 w-px bg-slate-200 hidden sm:block" />
               <div className="min-w-0">
-                <h2 className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.3em] leading-none mb-1">Status</h2>
+                <h2 className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.3em] leading-none mb-1 hidden xs:block">Status</h2>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold text-slate-900 tracking-widest uppercase italic truncate">
-                    {isBoss ? "Global System Active" : `Current Division: ${currentUser.division.toUpperCase()}`}
+                  <span className="text-[10px] font-bold text-slate-900 tracking-widest uppercase italic truncate max-w-[120px] xs:max-w-none">
+                    {isBoss ? "Global System Online" : `Node: ${currentUser.division.toUpperCase()}`}
                   </span>
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                 </div>
@@ -298,13 +300,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </div>
 
             <div className="flex items-center gap-4">
-              <Badge variant="outline" className="border-slate-200 text-[8px] tracking-widest uppercase bg-slate-50 px-3 py-1 text-slate-500 font-bold shrink-0">
+              <Badge variant="outline" className="border-slate-200 text-[8px] tracking-widest uppercase bg-slate-50 px-3 py-1 text-slate-500 font-bold hidden sm:flex shrink-0">
                 Tier 0{isBoss ? '1' : currentUser.role === 'admin_head' ? '2' : '3'}
               </Badge>
             </div>
           </header>
 
-          <main className="flex-1 p-8 overflow-y-auto">
+          <main className="flex-1 p-4 md:p-8 overflow-y-auto max-w-[2000px] mx-auto w-full">
             {children}
           </main>
         </SidebarInset>
