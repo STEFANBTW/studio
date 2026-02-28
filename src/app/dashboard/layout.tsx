@@ -21,7 +21,7 @@ import {
   Store, 
   Utensils, 
   Gamepad2, 
-  Wine, 
+  Wine as WineIcon, 
   Droplets, 
   ShieldCheck, 
   LogOut, 
@@ -31,7 +31,6 @@ import {
   Timer,
   ShoppingBasket,
   Palette,
-  Wine as WineIcon,
   Calendar,
   Monitor,
   Trophy,
@@ -107,28 +106,37 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   useEffect(() => {
     if (!currentUser) {
-      router.push('/login');
+      if (typeof window !== 'undefined') router.push('/login');
     }
   }, [currentUser, router]);
 
-  useEffect(() => {
+  const activeDivisionContext = useMemo(() => {
+    if (!currentUser) return null;
     const parts = pathname.split('/');
-    const currentDiv = parts[2];
-    if (currentDiv && divisionModules[currentDiv]) {
-      if (!activeModule || !divisionModules[currentDiv].find(m => m.id === activeModule)) {
-        setActiveModule(divisionModules[currentDiv][0].id);
+    const urlDivision = parts[2];
+    
+    // If Boss is inspecting a specific node URL
+    if (urlDivision && divisionModules[urlDivision]) {
+      return urlDivision;
+    }
+    
+    // For Staff/HOD, always use their assigned node context
+    if (currentUser.role !== 'admin_boss') {
+      return currentUser.division;
+    }
+    
+    return null;
+  }, [pathname, currentUser]);
+
+  useEffect(() => {
+    if (activeDivisionContext && divisionModules[activeDivisionContext]) {
+      if (!activeModule || !divisionModules[activeDivisionContext].find(m => m.id === activeModule)) {
+        setActiveModule(divisionModules[activeDivisionContext][0].id);
       }
     }
-  }, [pathname, activeModule, setActiveModule]);
+  }, [activeDivisionContext, activeModule, setActiveModule]);
 
-  const currentViewingDivision = useMemo(() => {
-    const parts = pathname.split('/');
-    return parts[2] as string;
-  }, [pathname]);
-
-  if (!currentUser) {
-    return null;
-  }
+  if (!currentUser) return null;
 
   const isBoss = currentUser.role === 'admin_boss';
 
@@ -162,14 +170,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <SidebarContent className="px-4">
             <SidebarGroup>
               <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-2">
-                Operational Menu
+                Personal Menu
               </SidebarGroupLabel>
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild isActive={pathname === '/dashboard'} className="h-10 rounded-lg mb-1 data-[active=true]:bg-primary data-[active=true]:text-white">
                     <Link href="/dashboard" className="flex items-center gap-3 px-3">
                       <LayoutDashboard className="w-4 h-4" />
-                      <span className="font-bold text-[10px] uppercase tracking-widest">{isBoss ? "Executive Matrix" : "Main Dashboard"}</span>
+                      <span className="font-bold text-[10px] uppercase tracking-widest">{isBoss ? "Executive Matrix" : "Dashboard Overview"}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -189,32 +197,34 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 )}
-
-                {/* Division Modules Integrated Directly */}
-                {currentViewingDivision && divisionModules[currentViewingDivision] && (
-                  <div className="mt-4 pt-4 border-t border-slate-200">
-                    <p className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-primary mb-3">
-                      Division Operations
-                    </p>
-                    {divisionModules[currentViewingDivision].map((module) => (
-                      <SidebarMenuItem key={module.id}>
-                        <SidebarMenuButton 
-                          isActive={activeModule === module.id}
-                          onClick={() => setActiveModule(module.id)}
-                          className="h-9 rounded-lg mb-0.5 data-[active=true]:bg-primary data-[active=true]:text-white"
-                        >
-                          <div className="flex items-center gap-3 px-3 w-full">
-                            <module.icon className="w-3.5 h-3.5" />
-                            <span className="font-bold text-[9px] uppercase tracking-widest truncate">{module.label}</span>
-                            {activeModule === module.id && <ChevronRight className="ml-auto w-3 h-3" />}
-                          </div>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ))}
-                  </div>
-                )}
               </SidebarMenu>
             </SidebarGroup>
+
+            {/* Division-Specific Modules directly in sidebar */}
+            {activeDivisionContext && divisionModules[activeDivisionContext] && (
+              <SidebarGroup className="mt-4">
+                <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-primary mb-2">
+                  {activeDivisionContext.toUpperCase()} OPERATIONS
+                </SidebarGroupLabel>
+                <SidebarMenu>
+                  {divisionModules[activeDivisionContext].map((module) => (
+                    <SidebarMenuItem key={module.id}>
+                      <SidebarMenuButton 
+                        isActive={activeModule === module.id}
+                        onClick={() => setActiveModule(module.id)}
+                        className="h-10 rounded-lg mb-1 data-[active=true]:bg-primary data-[active=true]:text-white"
+                      >
+                        <div className="flex items-center gap-3 px-3 w-full">
+                          <module.icon className="w-4 h-4" />
+                          <span className="font-bold text-[10px] uppercase tracking-widest truncate">{module.label}</span>
+                          {activeModule === module.id && <ChevronRight className="ml-auto w-3 h-3" />}
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroup>
+            )}
 
             {isBoss && (
               <SidebarGroup className="mt-4">
@@ -223,18 +233,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </SidebarGroupLabel>
                 <SidebarMenu>
                   {['bakery', 'dining', 'games', 'lounge', 'market', 'water'].map((div) => {
-                    const Icon = divisionIcons[div as string];
+                    const Icon = divisionIcons[div];
                     const href = `/dashboard/${div}`;
                     return (
                       <SidebarMenuItem key={div}>
                         <SidebarMenuButton 
                           asChild
                           isActive={pathname === href}
-                          className="h-9 rounded-lg mb-0.5 data-[active=true]:bg-slate-200 data-[active=true]:text-slate-900"
+                          className="h-10 rounded-lg mb-1 data-[active=true]:bg-slate-200 data-[active=true]:text-slate-900"
                         >
                           <Link href={href} className="flex items-center gap-3 px-3 w-full">
-                            <Icon className="w-3.5 h-3.5" />
-                            <span className="font-bold text-[9px] uppercase tracking-widest truncate">{div} division</span>
+                            <Icon className="w-4 h-4" />
+                            <span className="font-bold text-[10px] uppercase tracking-widest truncate">{div} Division</span>
                           </Link>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
