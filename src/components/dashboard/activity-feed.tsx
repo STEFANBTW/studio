@@ -2,50 +2,50 @@
 "use client";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Clock, ShoppingCart, UserPlus, AlertCircle, UtensilsCrossed, Zap, ShieldCheck } from "lucide-react";
+import { Clock, ShoppingCart, AlertCircle, UtensilsCrossed, Zap, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 const activities = [
-  { id: 1, type: "critical", message: "Revenue Anomaly: Dining Division spikes +400% in 10m", time: "2 mins ago", icon: AlertCircle, color: "text-red-500", urgency: "critical" },
-  { id: 2, type: "approval", message: "HOD Bakery requested ₦1.2M for 'Oven Replacement'", time: "15 mins ago", icon: Zap, color: "text-primary", urgency: "high" },
-  { id: 3, type: "order", message: "New Order #9842 - Raspberry Velvet Cake (Bakery)", time: "24 mins ago", icon: ShoppingCart, color: "text-accent", urgency: "normal" },
-  { id: 4, type: "user", message: "VIP Guest Arrival: Chief Okoro (Dining)", time: "1 hour ago", icon: ShieldCheck, color: "text-emerald-500", urgency: "normal" },
-  { id: 5, type: "stock", message: "Low Stock: Premium Artisan Flour", time: "2 hours ago", icon: AlertCircle, color: "text-orange-500", urgency: "low" },
-  { id: 6, type: "approval", message: "Staff Elena requested 100% Comp for Table #4", time: "3 hours ago", icon: UtensilsCrossed, color: "text-primary", urgency: "high" },
+  { id: 1, type: "system", message: "Revenue spike detected in Dining division (+14%)", time: "2m", icon: AlertCircle, color: "text-red-500", urgency: "critical" },
+  { id: 2, type: "proposal", message: "Bakery requested ₦1.2M for equipment upgrade", time: "15m", icon: Zap, color: "text-primary", urgency: "high" },
+  { id: 3, type: "order", message: "New wholesale contract: Raspberry Velvet Cakes", time: "24m", icon: ShoppingCart, color: "text-slate-900", urgency: "normal" },
+  { id: 4, type: "security", message: "VIP Guest Arrival: Chief Okoro (Dining)", time: "1h", icon: ShieldCheck, color: "text-emerald-500", urgency: "normal" },
+  { id: 5, type: "inventory", message: "Low Stock: Premium Artisan Flour", time: "2h", icon: AlertCircle, color: "text-orange-500", urgency: "low" },
+  { id: 6, type: "proposal", message: "Dining requested 100% Comp for VIP Table #4", time: "3h", icon: UtensilsCrossed, color: "text-primary", urgency: "high" },
 ];
 
 export function ActivityFeed() {
   return (
-    <ScrollArea className="h-[500px]">
-      <div className="divide-y divide-white/5">
+    <ScrollArea className="h-[400px]">
+      <div className="divide-y divide-slate-50">
         {activities.map((activity) => (
-          <div key={activity.id} className="p-6 flex gap-6 group hover:bg-white/[0.02] transition-colors cursor-default">
-            <div className={`mt-1 h-10 w-10 shrink-0 rounded-xl bg-slate-900 flex items-center justify-center border border-white/5 transition-all group-hover:scale-110 shadow-lg`}>
+          <div key={activity.id} className="p-5 flex gap-5 group hover:bg-slate-50 transition-colors cursor-default">
+            <div className={`h-10 w-10 shrink-0 rounded-xl bg-slate-100 flex items-center justify-center border border-slate-200 transition-all group-hover:scale-105`}>
               <activity.icon className={`w-5 h-5 ${activity.color}`} />
             </div>
-            <div className="flex-1 space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                   <p className="text-sm font-bold text-slate-100 leading-tight">
+            <div className="flex-1 min-w-0 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                   <p className="text-xs font-bold text-slate-900 leading-tight truncate">
                     {activity.message}
                   </p>
-                  <Badge variant="outline" className={`text-[8px] h-4 uppercase tracking-[0.2em] border-none ${
+                  <Badge variant="outline" className={`text-[8px] h-3.5 uppercase tracking-widest border-none shrink-0 ${
                     activity.urgency === 'critical' ? 'bg-red-500/10 text-red-500' :
                     activity.urgency === 'high' ? 'bg-primary/10 text-primary' :
-                    'bg-slate-800 text-muted-foreground'
+                    'bg-slate-200 text-slate-500'
                   }`}>
                     {activity.urgency}
                   </Badge>
                 </div>
-                <div className="flex items-center gap-2 text-muted-foreground opacity-50 group-hover:opacity-100 transition-opacity">
-                  <Clock className="w-3 h-3" />
-                  <span className="text-[10px] uppercase tracking-widest font-code">
+                <div className="flex items-center gap-1 text-slate-400 shrink-0">
+                  <Clock className="w-2.5 h-2.5" />
+                  <span className="text-[9px] font-bold font-code">
                     {activity.time}
                   </span>
                 </div>
               </div>
-              <p className="text-[11px] text-muted-foreground/60 leading-relaxed max-w-2xl">
-                Encrypted log entry generated by Node-772. Origin: Division {activity.type.toUpperCase()}. Authenticated session JD-402.
+              <p className="text-[10px] text-slate-400 leading-relaxed truncate">
+                Origin: Division {activity.type.toUpperCase()} • System ID: JD-402
               </p>
             </div>
           </div>
