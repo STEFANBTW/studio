@@ -18,9 +18,11 @@ import {
   Activity,
   Zap,
   DollarSign,
-  Grid
+  Grid,
+  ChevronRight
 } from "lucide-react";
 import { motion } from "framer-motion";
+import Link from "next/link";
 
 export default function DashboardOverview() {
   const { currentUser } = useRoles();
@@ -269,8 +271,8 @@ function BossMatrix() {
                 { label: "Audit Requests", value: "14", color: "text-primary" },
               ].map(stat => (
                 <div key={stat.label} className="flex justify-between items-center border-b border-slate-50 pb-4">
-                  <span className="text-[10px] font-bold text-slate-900 uppercase tracking-widest">{stat.label}</span>
-                  <span className={`text-sm font-bold font-code ${stat.color}`}>{stat.value}</span>
+                  <span className="text-[10px] font-bold text-slate-900 uppercase tracking-widest truncate mr-4">{stat.label}</span>
+                  <span className={`text-sm font-bold font-code shrink-0 ${stat.color}`}>{stat.value}</span>
                 </div>
               ))}
             </div>

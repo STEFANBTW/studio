@@ -1,11 +1,12 @@
+
 "use client";
 
 import { useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, UserMinus, Mail, MapPin, ExternalLink, ShieldAlert } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Search, ExternalLink } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
 
@@ -40,12 +41,12 @@ export default function UsersPage() {
         className="flex flex-col md:flex-row md:items-center justify-between gap-4"
       >
         <div>
-          <h1 className="text-3xl font-bold text-white tracking-tight">User Relations</h1>
-          <p className="text-muted-foreground mt-1 font-code text-xs uppercase tracking-wider">CRM & Access Control</p>
+          <h1 className="text-3xl font-bold text-white tracking-tight">Users</h1>
+          <p className="text-muted-foreground mt-1 font-code text-xs uppercase tracking-wider">Relationship Management</p>
         </div>
         <div className="flex items-center gap-3">
           <Button variant="outline" className="bg-slate-900 border-white/5 text-xs h-9">
-            Export Audience
+            Export
           </Button>
           <Button className="bg-primary hover:bg-primary/90 text-xs h-9">
             Invite Moderator
@@ -62,7 +63,7 @@ export default function UsersPage() {
           <div className="relative max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
-              placeholder="Search user by name, email, ID..." 
+              placeholder="Search users..." 
               className="pl-10 bg-slate-950 border-white/10 h-10 text-sm"
             />
           </div>
@@ -73,8 +74,7 @@ export default function UsersPage() {
               <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground py-4">User</TableHead>
               <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Tier</TableHead>
               <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Status</TableHead>
-              <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Joined</TableHead>
-              <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground text-right">Moderation</TableHead>
+              <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground text-right">Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -82,22 +82,22 @@ export default function UsersPage() {
               <TableRow key={user.id} className="border-white/5 hover:bg-white/[0.01] transition-colors group">
                 <TableCell className="py-4">
                   <div className="flex items-center gap-3">
-                    <Avatar className="h-9 w-9 border border-white/10 bg-primary/20 text-primary font-bold text-xs">
+                    <Avatar className="h-9 w-9 border border-white/10 bg-primary/20 text-primary font-bold text-xs shrink-0">
                       <AvatarFallback>{user.avatar}</AvatarFallback>
                     </Avatar>
-                    <div className="flex flex-col">
-                      <span className="text-sm font-semibold text-white group-hover:text-primary transition-colors">{user.name}</span>
-                      <span className="text-xs text-muted-foreground font-code lowercase">{user.email}</span>
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-sm font-semibold text-white group-hover:text-primary transition-colors truncate max-w-[150px]">{user.name}</span>
+                      <span className="text-[10px] text-muted-foreground truncate max-w-[150px]">{user.email}</span>
                     </div>
                   </div>
                 </TableCell>
                 <TableCell>
                   <Badge 
                     variant="outline" 
-                    className={`text-[10px] font-bold uppercase tracking-widest rounded-full px-2 py-0.5 ${
-                      user.badge === 'VIP' ? 'bg-primary/20 text-primary border-primary/30' :
-                      user.badge === 'New' ? 'bg-accent/20 text-accent border-accent/30' :
-                      'bg-slate-800 text-muted-foreground border-white/5'
+                    className={`text-[8px] font-bold uppercase tracking-widest rounded-full px-2 py-0 border-none ${
+                      user.badge === 'VIP' ? 'bg-primary/20 text-primary' :
+                      user.badge === 'New' ? 'bg-blue-500/10 text-blue-500' :
+                      'bg-slate-800 text-slate-400'
                     }`}
                   >
                     {user.badge}
@@ -105,12 +105,9 @@ export default function UsersPage() {
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    <div className={`w-1.5 h-1.5 rounded-full ${user.status === 'Active' ? 'bg-emerald-500' : 'bg-red-500'}`} />
+                    <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${user.status === 'Active' ? 'bg-emerald-500' : 'bg-red-500'}`} />
                     <span className="text-xs text-slate-300 font-medium">{user.status}</span>
                   </div>
-                </TableCell>
-                <TableCell className="text-xs text-muted-foreground font-code">
-                  {user.joined}
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex items-center justify-end gap-2">
@@ -123,11 +120,11 @@ export default function UsersPage() {
                       onClick={() => banUser(user.id)}
                       className={`h-8 text-[10px] font-bold uppercase tracking-widest ${
                         user.status === 'Banned' 
-                          ? 'text-emerald-500 hover:text-emerald-400 hover:bg-emerald-500/10' 
-                          : 'text-red-500 hover:text-red-400 hover:bg-red-500/10'
+                          ? 'text-emerald-500 hover:text-emerald-400' 
+                          : 'text-red-500 hover:text-red-400'
                       }`}
                     >
-                      {user.status === 'Banned' ? 'Restore' : 'Ban User'}
+                      {user.status === 'Banned' ? 'Restore' : 'Ban'}
                     </Button>
                   </div>
                 </TableCell>

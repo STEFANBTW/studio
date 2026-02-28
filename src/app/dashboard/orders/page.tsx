@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -42,7 +43,6 @@ export default function OrdersPage() {
 
   const isGlobal = division === 'global';
   
-  // Filter orders based on active division if not in Global/Boss view
   const filteredOrders = initialOrders.filter(order => 
     isGlobal ? true : order.division === division
   );
@@ -56,15 +56,15 @@ export default function OrdersPage() {
         <div>
           <h1 className="text-3xl font-bold text-white tracking-tight">Orders</h1>
           <p className="text-muted-foreground mt-1 font-code text-xs uppercase tracking-wider">
-            {isGlobal ? "Global Operational Queue & Logistics" : `${division.toUpperCase()} Queue & Logistics`}
+            {isGlobal ? "Global Operational Queue" : `${division.toUpperCase()} Queue`}
           </p>
         </div>
         <div className="flex items-center gap-3">
           <Button variant="outline" className="bg-slate-900 border-white/5 text-xs h-9">
-            <Download className="w-4 h-4 mr-2" /> Export CSV
+            <Download className="w-4 h-4 mr-2" /> Export
           </Button>
           <Button className="bg-primary hover:bg-primary/90 text-xs h-9">
-            Create New Order
+            Create Order
           </Button>
         </div>
       </motion.div>
@@ -85,9 +85,6 @@ export default function OrdersPage() {
           <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-white">
             <Filter className="w-4 h-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-white">
-            <MoreHorizontal className="w-4 h-4" />
-          </Button>
         </div>
       </motion.div>
 
@@ -99,12 +96,12 @@ export default function OrdersPage() {
         <Table>
           <TableHeader className="bg-slate-950/50">
             <TableRow className="border-white/5 hover:bg-transparent">
-              <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground py-4">Order ID</TableHead>
+              <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground py-4">ID</TableHead>
               <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Customer</TableHead>
-              {isGlobal && <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Division</TableHead>}
+              {isGlobal && <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Node</TableHead>}
               <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Total</TableHead>
               <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Status</TableHead>
-              <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground text-right">Actions</TableHead>
+              <TableHead className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground text-right">Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -113,12 +110,12 @@ export default function OrdersPage() {
               return (
                 <TableRow key={order.id} className="border-white/5 hover:bg-white/[0.02] group transition-colors">
                   <TableCell className="font-code font-bold text-primary py-4">{order.id}</TableCell>
-                  <TableCell className="text-white font-medium">{order.customer}</TableCell>
+                  <TableCell className="text-white font-medium truncate max-w-[150px]">{order.customer}</TableCell>
                   {isGlobal && (
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <Icon className="w-3.5 h-3.5 text-muted-foreground" />
-                        <span className="text-xs text-slate-300 capitalize">{order.division}</span>
+                        <Icon className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                        <span className="text-xs text-slate-300 capitalize truncate">{order.division}</span>
                       </div>
                     </TableCell>
                   )}
@@ -142,9 +139,9 @@ export default function OrdersPage() {
                           variant="ghost" 
                           size="sm" 
                           onClick={() => setSelectedOrder(order)}
-                          className="h-8 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-white hover:bg-white/5"
+                          className="h-8 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-white"
                         >
-                          <Printer className="w-3.5 h-3.5 mr-2" /> Print Receipt
+                          <Printer className="w-3.5 h-3.5" />
                         </Button>
                       </DialogTrigger>
                       <DialogContent className="bg-slate-950 border-white/10 text-white max-w-sm">
@@ -160,17 +157,13 @@ export default function OrdersPage() {
                           </div>
                           <div className="flex justify-between">
                             <span className="text-muted-foreground">Customer:</span>
-                            <span>{selectedOrder?.customer}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-muted-foreground">Division:</span>
-                            <span className="capitalize">{selectedOrder?.division}</span>
+                            <span className="truncate max-w-[200px]">{selectedOrder?.customer}</span>
                           </div>
                           <div className="border-t border-dashed border-white/20 pt-4 space-y-2">
                             <span className="text-muted-foreground block mb-1">Items:</span>
                             {selectedOrder?.items.map((item, i) => (
                               <div key={i} className="flex justify-between">
-                                <span>{item}</span>
+                                <span className="truncate max-w-[180px]">{item}</span>
                                 <span>--</span>
                               </div>
                             ))}
@@ -179,12 +172,9 @@ export default function OrdersPage() {
                             <span>TOTAL</span>
                             <span>₦{selectedOrder?.total}</span>
                           </div>
-                          <div className="text-center text-[10px] text-muted-foreground py-4 border-t border-dashed border-white/20">
-                            THANK YOU FOR CHOOSING ORIENT
-                          </div>
                         </div>
                         <DialogFooter className="sm:justify-center">
-                          <Button className="w-full bg-primary hover:bg-primary/90 h-10">Confirm & Print</Button>
+                          <Button className="w-full bg-primary hover:bg-primary/90 h-10">Confirm Print</Button>
                         </DialogFooter>
                       </DialogContent>
                     </Dialog>

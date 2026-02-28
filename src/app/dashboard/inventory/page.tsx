@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useRoles } from "@/context/role-context";
@@ -31,14 +32,14 @@ export default function InventoryPage() {
         className="flex flex-col md:flex-row md:items-center justify-between gap-6"
       >
         <div>
-          <h1 className="text-4xl font-bold text-white tracking-tighter font-headline uppercase">Inventory Master</h1>
+          <h1 className="text-4xl font-bold text-white tracking-tighter font-headline uppercase">Inventory</h1>
           <p className="text-muted-foreground mt-1 font-medium italic">
-            {division === 'global' ? "Cross-division SKU oversight." : `Operational stock control for ${division} nodes.`}
+            {division === 'global' ? "Cross-division stock management." : `Inventory for the ${division} node.`}
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <ActionGuard sensitivity="high" actionLabel="Bulk Price Update" variant="outline" />
-          <ActionGuard sensitivity="low" actionLabel="Add SKU" />
+          <ActionGuard sensitivity="high" actionLabel="Update Pricing" variant="outline" />
+          <ActionGuard sensitivity="low" actionLabel="New SKU" />
         </div>
       </motion.div>
 
@@ -57,25 +58,22 @@ export default function InventoryPage() {
           <div className="relative max-w-sm w-full">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
-              placeholder="Search SKUs, categories, tags..." 
+              placeholder="Search SKUs..." 
               className="pl-10 bg-slate-950 border-white/10 h-10 text-xs focus:ring-primary placeholder:text-muted-foreground/70"
             />
           </div>
-          <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-widest border-white/10 bg-white/5 text-slate-300">
-              {filteredProducts.length} Total SKUs
-            </Badge>
-          </div>
+          <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-widest border-white/10 bg-white/5 text-slate-300">
+            {filteredProducts.length} Total items
+          </Badge>
         </div>
         <Table>
           <TableHeader className="bg-slate-950/50">
             <TableRow className="border-white/5">
-              <TableHead className="text-[10px] font-bold uppercase tracking-widest text-primary">SKU ID</TableHead>
+              <TableHead className="text-[10px] font-bold uppercase tracking-widest text-primary">ID</TableHead>
               <TableHead className="text-[10px] font-bold uppercase tracking-widest text-primary">Product</TableHead>
-              <TableHead className="text-[10px] font-bold uppercase tracking-widest text-primary">Category</TableHead>
               <TableHead className="text-[10px] font-bold uppercase tracking-widest text-primary">Price</TableHead>
               <TableHead className="text-[10px] font-bold uppercase tracking-widest text-primary">Stock</TableHead>
-              <TableHead className="text-[10px] font-bold uppercase tracking-widest text-primary text-right">Moderation</TableHead>
+              <TableHead className="text-[10px] font-bold uppercase tracking-widest text-primary text-right">Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -85,11 +83,11 @@ export default function InventoryPage() {
                 className="border-white/5 hover:bg-white/[0.02] transition-colors"
               >
                 <TableCell className="font-code font-bold text-white">{product.id}</TableCell>
-                <TableCell className="font-bold text-white">{product.name}</TableCell>
                 <TableCell>
-                  <Badge variant="secondary" className="bg-slate-800 text-[10px] uppercase border-white/5 text-slate-300">
-                    {product.category}
-                  </Badge>
+                   <div className="flex flex-col">
+                      <span className="font-bold text-white truncate max-w-[200px]">{product.name}</span>
+                      <span className="text-[9px] text-muted-foreground uppercase">{product.category}</span>
+                   </div>
                 </TableCell>
                 <TableCell className="font-code text-white">₦{product.price.toLocaleString()}</TableCell>
                 <TableCell>
