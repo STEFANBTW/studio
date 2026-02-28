@@ -1,33 +1,25 @@
-
 "use client";
 
 import { useState, useMemo } from "react";
 import { useRoles, type MenuItem } from "@/context/role-context";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ActionGuard } from "@/components/dashboard/action-guard";
 import { LivePreview } from "@/components/dashboard/live-preview";
 import { 
   ChefHat, 
-  Wine, 
-  Calendar, 
   Search, 
-  Truck, 
   Eye,
-  Clock,
-  ArrowRight
+  Calendar
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Switch } from "@/components/ui/switch";
 
 export default function DiningCommandCenter() {
-  const { role, diningMenu } = useRoles();
-  const [activeTab, setActiveTab] = useState("menu");
+  const { role, diningMenu, activeModule } = useRoles();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(diningMenu[0]);
 
@@ -41,7 +33,6 @@ export default function DiningCommandCenter() {
 
   return (
     <div className="h-full flex flex-col gap-6 max-w-[1600px] mx-auto">
-      {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-slate-100 pb-8">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
@@ -60,38 +51,14 @@ export default function DiningCommandCenter() {
       </div>
 
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 min-h-0">
-        {/* Left Nav */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="flex flex-col gap-1">
-            {[
-              { id: 'menu', label: 'Menu Editor', icon: ChefHat },
-              { id: 'sommelier', label: 'Wine Vault', icon: Wine },
-              { id: 'reservations', label: 'Floor Plan', icon: Calendar },
-            ].map((module) => (
-              <button
-                key={module.id}
-                onClick={() => setActiveTab(module.id)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                  activeTab === module.id 
-                    ? 'bg-primary text-white shadow-lg shadow-primary/20 font-bold' 
-                    : 'text-slate-500 hover:bg-slate-100 font-medium'
-                }`}
-              >
-                <module.icon className="w-4 h-4 shrink-0" />
-                <span className="text-[10px] uppercase tracking-widest truncate">{module.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Center Workspace */}
-        <div className="lg:col-span-6 flex flex-col gap-6 min-w-0">
-          <Tabs value={activeTab} className="w-full flex-1 flex flex-col">
+        {/* Workspace */}
+        <div className="lg:col-span-8 flex flex-col gap-6 min-w-0">
+          <Tabs value={activeModule || 'menu'} className="w-full flex-1 flex flex-col">
             <TabsContent value="menu" className="m-0 flex-1 flex flex-col gap-6">
               <Card className="border-slate-200 shadow-sm flex flex-col flex-1 overflow-hidden bg-white">
                 <CardHeader className="border-b bg-slate-50/50 py-4 px-6 flex flex-row items-center justify-between gap-4">
                   <div className="min-w-0">
-                    <CardTitle className="text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                    <CardTitle className="text-sm font-bold uppercase tracking-widest flex items-center gap-2">
                       <ChefHat className="w-4 h-4 text-primary shrink-0" /> Menu Editor
                     </CardTitle>
                   </div>

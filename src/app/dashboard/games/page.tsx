@@ -1,16 +1,14 @@
-
 "use client";
 
 import { useState } from "react";
 import { useRoles, type Tournament, type HardwareRig } from "@/context/role-context";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ActionGuard } from "@/components/dashboard/action-guard";
 import { HardwareMap } from "@/components/dashboard/hardware-map";
 import { 
-  Gamepad2, 
   Trophy, 
   Monitor, 
   Eye,
@@ -22,8 +20,7 @@ import { LivePreview } from "@/components/dashboard/live-preview";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export default function GamesCommandCenter() {
-  const { role, tournaments, hardwareRigs } = useRoles();
-  const [activeTab, setActiveTab] = useState("hardware");
+  const { role, tournaments, hardwareRigs, activeModule } = useRoles();
   const [selectedRig, setSelectedRig] = useState<HardwareRig | null>(null);
   const [selectedTournament, setSelectedTournament] = useState<Tournament | null>(tournaments[0]);
 
@@ -31,7 +28,6 @@ export default function GamesCommandCenter() {
 
   return (
     <div className="h-full flex flex-col gap-6 max-w-[1600px] mx-auto">
-      {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-slate-100 pb-8">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
@@ -50,33 +46,9 @@ export default function GamesCommandCenter() {
       </div>
 
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 min-h-0">
-        {/* Left Nav */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="flex flex-col gap-1">
-            {[
-              { id: 'hardware', label: 'Rig Status', icon: Monitor },
-              { id: 'tournament', label: 'Tournaments', icon: Trophy },
-              { id: 'library', label: 'Game Library', icon: Gamepad2 },
-            ].map((module) => (
-              <button
-                key={module.id}
-                onClick={() => setActiveTab(module.id)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                  activeTab === module.id 
-                    ? 'bg-primary text-white shadow-lg shadow-primary/20 font-bold' 
-                    : 'text-slate-500 hover:bg-slate-100 font-medium'
-                }`}
-              >
-                <module.icon className="w-4 h-4 shrink-0" />
-                <span className="text-[10px] uppercase tracking-widest truncate">{module.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Center Workspace */}
-        <div className="lg:col-span-6 flex flex-col gap-6 min-w-0">
-          <Tabs value={activeTab} className="w-full flex-1 flex flex-col">
+        {/* Workspace */}
+        <div className="lg:col-span-8 flex flex-col gap-6 min-w-0">
+          <Tabs value={activeModule || 'hardware'} className="w-full flex-1 flex flex-col">
             <TabsContent value="hardware" className="m-0 flex-1 flex flex-col gap-6">
               <Card className="border-slate-200 shadow-sm flex flex-col flex-1 overflow-hidden bg-white">
                 <CardHeader className="border-b bg-slate-50/50 py-4 px-6 flex flex-row items-center justify-between gap-4">

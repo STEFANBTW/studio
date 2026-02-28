@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRoles, type WaterLog } from "@/context/role-context";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ActionGuard } from "@/components/dashboard/action-guard";
@@ -12,25 +12,21 @@ import {
   Droplets, 
   Truck, 
   ShieldCheck, 
-  Plus, 
   Eye, 
-  Activity, 
-  BarChart3,
-  FileText
+  FileText,
+  BarChart3
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "@/hooks/use-toast";
 
 export default function WaterCommandCenter() {
-  const { role, waterLogs } = useRoles();
-  const [activeTab, setActiveTab] = useState("quality");
+  const { role, waterLogs, activeModule } = useRoles();
   const [selectedLog, setSelectedLog] = useState<WaterLog>(waterLogs[0]);
 
   const isHOD = role === 'admin_head' || role === 'admin_boss';
 
   return (
     <div className="h-full flex flex-col gap-6">
-      {/* Header Section */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-slate-100 pb-8">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
@@ -49,34 +45,9 @@ export default function WaterCommandCenter() {
       </div>
 
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 min-h-0">
-        {/* Left: Navigation */}
-        <div className="lg:col-span-2 space-y-4">
-          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.3em] px-4">Modules</p>
-          <div className="flex flex-col gap-1">
-            {[
-              { id: 'quality', label: 'Purity Audit', icon: ShieldCheck },
-              { id: 'logistics', label: 'Fleet Hub', icon: Truck },
-              { id: 'impact', label: 'Impact CMS', icon: BarChart3 },
-            ].map((module) => (
-              <button
-                key={module.id}
-                onClick={() => setActiveTab(module.id)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                  activeTab === module.id 
-                    ? 'bg-sky-500 text-white shadow-lg shadow-sky-500/20' 
-                    : 'text-slate-500 hover:bg-slate-100'
-                }`}
-              >
-                <module.icon className="w-4 h-4" />
-                <span className="text-[10px] font-bold uppercase tracking-widest">{module.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Center: Workspace */}
-        <div className="lg:col-span-6 flex flex-col gap-6">
-          <Tabs value={activeTab} className="w-full flex-1 flex flex-col">
+        {/* Workspace */}
+        <div className="lg:col-span-8 flex flex-col gap-6">
+          <Tabs value={activeModule || 'quality'} className="w-full flex-1 flex flex-col">
             <TabsContent value="quality" className="m-0 flex-1">
               <Card className="border-slate-200 shadow-xl flex flex-col h-full overflow-hidden">
                 <CardHeader className="bg-slate-50/50 border-b flex flex-row items-center justify-between">
@@ -127,10 +98,19 @@ export default function WaterCommandCenter() {
                 <ActionGuard sensitivity="low" actionLabel="Optimize Routes" className="mx-auto" />
               </Card>
             </TabsContent>
+
+            <TabsContent value="impact" className="m-0 flex-1">
+              <Card className="border-slate-200 shadow-xl h-full p-8 text-center space-y-6 flex flex-col justify-center">
+                <BarChart3 className="w-12 h-12 text-sky-500 mx-auto" />
+                <h3 className="text-2xl font-bold tracking-tighter italic">Impact CMS</h3>
+                <p className="text-sm text-slate-500 max-w-sm mx-auto">Manage sustainability metrics and corporate impact reporting.</p>
+                <ActionGuard sensitivity="low" actionLabel="New Impact Story" className="mx-auto" />
+              </Card>
+            </TabsContent>
           </Tabs>
         </div>
 
-        {/* Right: Live Preview */}
+        {/* Right Preview */}
         <div className="lg:col-span-4 flex flex-col gap-6 h-full">
           <Card className="border-slate-200 shadow-xl flex-1 flex flex-col overflow-hidden bg-slate-50/30">
             <CardHeader className="border-b bg-white/80 backdrop-blur-md py-4 px-6 flex flex-row items-center justify-between sticky top-0 z-10">

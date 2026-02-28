@@ -30,7 +30,6 @@ export interface ApprovalRequest {
   payload?: any;
 }
 
-// Complex Mock Data Interfaces
 export interface MenuItem {
   id: string;
   name: string;
@@ -94,6 +93,8 @@ interface RoleContextType {
   updateRequestStatus: (id: string, status: 'approved' | 'declined', reason?: string) => void;
   activeDivisionView: DivisionId;
   setActiveDivisionView: (division: DivisionId) => void;
+  activeModule: string;
+  setActiveModule: (module: string) => void;
   canExecuteLocally: (sensitivity: 'low' | 'high') => boolean;
   
   // Division States
@@ -131,10 +132,11 @@ export const MOCK_PERSONAS: UserProfile[] = [
 export function RoleProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [activeDivisionView, setActiveDivisionView] = useState<DivisionId>('global');
+  const [activeModule, setActiveModule] = useState<string>('');
   const [requests, setRequests] = useState<ApprovalRequest[]>([]);
 
   // Dining
-  const [diningMenu, setDiningMenu] = useState<MenuItem[]>([
+  const [diningMenu] = useState<MenuItem[]>([
     { id: 'MENU-001', name: 'Pounded Yam & Egusi', category: 'Traditional', price: 12500, description: 'Hand-pounded yam with rich egusi soup.', ingredients: ['Yam', 'Melon Seed'], isAvailable: true, imageUrl: 'https://picsum.photos/seed/yam/400/300', status: 'live' },
   ]);
 
@@ -159,10 +161,14 @@ export function RoleProvider({ children }: { children: ReactNode }) {
     { id: 'SKU-001', sku: 'MKT-IMP-902', name: 'Swiss Dark Chocolate', brand: 'Lindt', category: 'Imported', price: 8500, stock: 45, isBOGOF: false, isUnder5: false }
   ]);
 
-  // Others
+  const [tournaments] = useState([
+    { id: 'TOUR-01', title: 'Cyber Odyssey 2024', prizePool: 50000000, status: 'live', game_title: 'Lagos Saber' },
+  ]);
+  const [hardwareRigs] = useState([
+    { id: 'RIG-01', type: 'Pro VR', status: 'available', health: 98 },
+    { id: 'RIG-02', type: 'Pro VR', status: 'maintenance', health: 42 },
+  ]);
   const [sommelierList] = useState([]);
-  const [tournaments] = useState([]);
-  const [hardwareRigs] = useState([]);
 
   useEffect(() => {
     if (currentUser) setActiveDivisionView(currentUser.division);
@@ -192,7 +198,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   return (
     <RoleContext.Provider value={{ 
       currentUser, setCurrentUser, requests, createRequest, updateRequestStatus,
-      activeDivisionView, setActiveDivisionView, canExecuteLocally,
+      activeDivisionView, setActiveDivisionView, activeModule, setActiveModule, canExecuteLocally,
       diningMenu, loungeMenu, labDrinks, vipBookings, waterLogs, skus,
       tournaments, hardwareRigs, sommelierList
     }}>

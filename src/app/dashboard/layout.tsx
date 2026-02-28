@@ -1,7 +1,6 @@
-
 'use client';
 
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { 
   SidebarProvider, 
   Sidebar, 
@@ -28,11 +27,24 @@ import {
   LogOut, 
   ChevronRight,
   Globe,
-  Settings,
-  BarChart3,
-  History,
   Users,
-  Package
+  Package,
+  Activity,
+  Timer,
+  ShoppingBasket,
+  Palette,
+  Wine as WineIcon,
+  Calendar,
+  Monitor,
+  Trophy,
+  Zap,
+  Sparkles,
+  Truck,
+  FileText,
+  BarChart3,
+  Box,
+  Cpu,
+  ShoppingCart
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -54,13 +66,46 @@ const divisionIcons: Record<string, any> = {
   market: Store,
   dining: Utensils,
   games: Gamepad2,
-  lounge: Wine,
+  lounge: WineIcon,
   water: Droplets,
   global: Globe
 };
 
+const divisionModules: Record<string, any[]> = {
+  bakery: [
+    { id: 'production', label: 'Fermentation', icon: Timer },
+    { id: 'catalog', label: 'Bakes Catalog', icon: ShoppingBasket },
+    { id: 'configurator', label: 'Cake Config', icon: Palette },
+  ],
+  dining: [
+    { id: 'menu', label: 'Menu Editor', icon: ChefHat },
+    { id: 'sommelier', label: 'Wine Vault', icon: WineIcon },
+    { id: 'reservations', label: 'Floor Plan', icon: Calendar },
+  ],
+  games: [
+    { id: 'hardware', label: 'Rig Status', icon: Monitor },
+    { id: 'tournament', label: 'Tournaments', icon: Trophy },
+    { id: 'library', label: 'Game Library', icon: Gamepad2 },
+  ],
+  lounge: [
+    { id: 'lab', label: 'The Lab', icon: Zap },
+    { id: 'menu', label: 'Velvet Menu', icon: WineIcon },
+    { id: 'bookings', label: 'VIP Bookings', icon: Users },
+  ],
+  market: [
+    { id: 'inventory', label: 'SKU Master', icon: Box },
+    { id: 'ai', label: 'AI Analytics', icon: Cpu },
+    { id: 'wholesale', label: 'Wholesale', icon: ShoppingCart },
+  ],
+  water: [
+    { id: 'quality', label: 'Purity Audit', icon: ShieldCheck },
+    { id: 'logistics', label: 'Fleet Hub', icon: Truck },
+    { id: 'impact', label: 'Impact CMS', icon: BarChart3 },
+  ],
+};
+
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { currentUser, setCurrentUser, activeDivisionView, setActiveDivisionView, requests } = useRoles();
+  const { currentUser, setCurrentUser, activeModule, setActiveModule, requests } = useRoles();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -69,6 +114,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       router.push('/login');
     }
   }, [currentUser, router]);
+
+  // Automatically select the first module if none is active when viewing a division
+  useEffect(() => {
+    const parts = pathname.split('/');
+    const currentDiv = parts[2];
+    if (currentDiv && divisionModules[currentDiv]) {
+      if (!activeModule || !divisionModules[currentDiv].find(m => m.id === activeModule)) {
+        setActiveModule(divisionModules[currentDiv][0].id);
+      }
+    }
+  }, [pathname, activeModule, setActiveModule]);
+
+  const currentViewingDivision = useMemo(() => {
+    const parts = pathname.split('/');
+    return parts[2] as string;
+  }, [pathname]);
 
   if (!currentUser) {
     return null;
@@ -133,29 +194,34 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 )}
-
-                {isBoss && (
-                  <>
-                    <SidebarMenuItem>
-                      <SidebarMenuButton asChild isActive={pathname === '/dashboard/inventory'} className="h-10 rounded-lg mb-1 data-[active=true]:bg-primary data-[active=true]:text-white">
-                        <Link href="/dashboard/inventory" className="flex items-center gap-3 px-3">
-                          <Package className="w-4 h-4" />
-                          <span className="font-bold text-[10px] uppercase tracking-widest">Global Inventory</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                    <SidebarMenuItem>
-                      <SidebarMenuButton asChild isActive={pathname === '/dashboard/users'} className="h-10 rounded-lg mb-1 data-[active=true]:bg-primary data-[active=true]:text-white">
-                        <Link href="/dashboard/users" className="flex items-center gap-3 px-3">
-                          <Users className="w-4 h-4" />
-                          <span className="font-bold text-[10px] uppercase tracking-widest">User Relations</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  </>
-                )}
               </SidebarMenu>
             </SidebarGroup>
+
+            {/* Division-Specific Modules */}
+            {currentViewingDivision && divisionModules[currentViewingDivision] && (
+              <SidebarGroup className="mt-4">
+                <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-primary mb-2">
+                  Division Modules
+                </SidebarGroupLabel>
+                <SidebarMenu>
+                  {divisionModules[currentViewingDivision].map((module) => (
+                    <SidebarMenuItem key={module.id}>
+                      <SidebarMenuButton 
+                        isActive={activeModule === module.id}
+                        onClick={() => setActiveModule(module.id)}
+                        className="h-9 rounded-lg mb-0.5 data-[active=true]:bg-primary data-[active=true]:text-white"
+                      >
+                        <div className="flex items-center gap-3 px-3 w-full">
+                          <module.icon className="w-3.5 h-3.5" />
+                          <span className="font-bold text-[9px] uppercase tracking-widest truncate">{module.label}</span>
+                          {activeModule === module.id && <ChevronRight className="ml-auto w-3 h-3" />}
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroup>
+            )}
 
             <SidebarGroup className="mt-4">
               <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-2">
@@ -170,12 +236,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                       <SidebarMenuButton 
                         asChild
                         isActive={pathname === href}
-                        className="h-9 rounded-lg mb-0.5 data-[active=true]:bg-primary/10 data-[active=true]:text-primary"
+                        className="h-9 rounded-lg mb-0.5 data-[active=true]:bg-slate-200 data-[active=true]:text-slate-900"
                       >
                         <Link href={href} className="flex items-center gap-3 px-3 w-full">
                           <Icon className="w-3.5 h-3.5" />
                           <span className="font-bold text-[9px] uppercase tracking-widest truncate">{div} Division</span>
-                          {pathname === href && <ChevronRight className="ml-auto w-3 h-3" />}
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>

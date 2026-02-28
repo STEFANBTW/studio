@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRoles, type SKUItem } from "@/context/role-context";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,30 +11,25 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ActionGuard } from "@/components/dashboard/action-guard";
 import { LivePreview } from "@/components/dashboard/live-preview";
 import { 
-  ShoppingCart, 
-  Cpu, 
   Box, 
   Search, 
   Filter, 
-  Plus, 
   Eye, 
   Tag, 
   ArrowUpRight,
-  TrendingDown
+  Cpu
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "@/hooks/use-toast";
 
 export default function MarketCommandCenter() {
-  const { role, skus } = useRoles();
-  const [activeTab, setActiveTab] = useState("inventory");
+  const { role, skus, activeModule } = useRoles();
   const [selectedSKU, setSelectedSKU] = useState<SKUItem>(skus[0]);
 
   const isHOD = role === 'admin_head' || role === 'admin_boss';
 
   return (
     <div className="h-full flex flex-col gap-6 bg-slate-50/50 p-2 rounded-3xl">
-      {/* Clean Utility Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-slate-200 pb-8 px-6 pt-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -55,33 +50,9 @@ export default function MarketCommandCenter() {
       </div>
 
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-0 px-6 pb-6">
-        {/* Left: Navigation */}
-        <div className="lg:col-span-2 space-y-4">
-          <div className="flex flex-col gap-1">
-            {[
-              { id: 'inventory', label: 'SKU Master', icon: Box },
-              { id: 'ai', label: 'AI Analytics', icon: Cpu },
-              { id: 'wholesale', label: 'Wholesale', icon: ShoppingCart },
-            ].map((module) => (
-              <button
-                key={module.id}
-                onClick={() => setActiveTab(module.id)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all border ${
-                  activeTab === module.id 
-                    ? 'bg-white border-slate-200 text-slate-900 shadow-sm font-bold' 
-                    : 'text-slate-500 border-transparent hover:bg-slate-100'
-                }`}
-              >
-                <module.icon className="w-4 h-4" />
-                <span className="text-[10px] uppercase tracking-widest">{module.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Center: Workspace */}
-        <div className="lg:col-span-6 flex flex-col gap-6">
-          <Tabs value={activeTab} className="w-full flex-1 flex flex-col">
+        {/* Workspace */}
+        <div className="lg:col-span-8 flex flex-col gap-6">
+          <Tabs value={activeModule || 'inventory'} className="w-full flex-1 flex flex-col">
             <TabsContent value="inventory" className="m-0 flex-1">
               <Card className="border-slate-200 shadow-sm flex flex-col h-full overflow-hidden bg-white rounded-xl">
                 <div className="p-4 border-b bg-slate-50/50 flex items-center justify-between gap-4">
@@ -130,7 +101,7 @@ export default function MarketCommandCenter() {
             </TabsContent>
 
             <TabsContent value="ai" className="m-0 flex-1">
-              <Card className="border-slate-200 shadow-sm p-8 space-y-8 bg-white rounded-xl">
+              <Card className="border-slate-200 shadow-sm p-8 space-y-8 bg-white rounded-xl h-full">
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-bold text-slate-900 uppercase">Smart Paste AI Tuner</h3>
                   <Badge className="bg-sky-500/10 text-sky-600 border-none text-[10px]">94.2% Acc.</Badge>
@@ -145,17 +116,26 @@ export default function MarketCommandCenter() {
                       </div>
                     ))}
                   </div>
-                  <div className="flex flex-col justify-center items-center text-center space-y-2 border border-dashed rounded-xl">
+                  <div className="flex flex-col justify-center items-center text-center space-y-2 border border-dashed rounded-xl p-8">
                     <Cpu className="w-8 h-8 text-slate-300" />
                     <p className="text-xs text-slate-400 font-bold uppercase tracking-widest">No Active Anomalies</p>
                   </div>
                 </div>
               </Card>
             </TabsContent>
+
+            <TabsContent value="wholesale" className="m-0 flex-1">
+              <Card className="border-slate-200 shadow-sm p-12 text-center space-y-6 bg-white rounded-xl h-full flex flex-col justify-center">
+                 <Box className="w-12 h-12 text-slate-300 mx-auto" />
+                 <h3 className="text-2xl font-bold uppercase tracking-tighter">Wholesale Kanban</h3>
+                 <p className="text-sm text-slate-500 max-w-sm mx-auto">Manage corporate bulk orders and high-volume requests.</p>
+                 <ActionGuard sensitivity="high" actionLabel="Audit Contracts" className="mx-auto" />
+              </Card>
+            </TabsContent>
           </Tabs>
         </div>
 
-        {/* Right: Live Preview */}
+        {/* Live Preview */}
         <div className="lg:col-span-4 flex flex-col gap-6 h-full">
           <Card className="border-slate-200 shadow-sm flex-1 flex flex-col overflow-hidden bg-white rounded-xl">
             <CardHeader className="border-b bg-slate-50/50 py-4 px-6 flex flex-row items-center justify-between sticky top-0 z-10">

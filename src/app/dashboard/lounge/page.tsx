@@ -1,20 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { useRoles, type MenuItem, type LabDrink, type VIPBooking } from "@/context/role-context";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useRoles, type labDrinks } from "@/context/role-context";
+import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ActionGuard } from "@/components/dashboard/action-guard";
 import { LivePreview } from "@/components/dashboard/live-preview";
 import { 
-  GlassWater, 
-  Users, 
   Zap, 
-  Search, 
   Plus, 
   Eye, 
   Sparkles, 
@@ -25,15 +21,13 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "@/hooks/use-toast";
 
 export default function LoungeCommandCenter() {
-  const { role, loungeMenu, labDrinks, vipBookings } = useRoles();
-  const [activeTab, setActiveTab] = useState("lab");
+  const { role, loungeMenu, labDrinks, activeModule } = useRoles();
   const [selectedItem, setSelectedItem] = useState<any>(labDrinks[0]);
 
   const isHOD = role === 'admin_head' || role === 'admin_boss';
 
   return (
     <div className="h-full flex flex-col gap-6">
-      {/* Header Section */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-slate-100 pb-8">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
@@ -52,34 +46,9 @@ export default function LoungeCommandCenter() {
       </div>
 
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 min-h-0">
-        {/* Left: Navigation */}
-        <div className="lg:col-span-2 space-y-4">
-          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.3em] px-4">Modules</p>
-          <div className="flex flex-col gap-1">
-            {[
-              { id: 'lab', label: 'The Lab', icon: Zap },
-              { id: 'menu', label: 'Velvet Menu', icon: Wine },
-              { id: 'bookings', label: 'VIP Bookings', icon: Users },
-            ].map((module) => (
-              <button
-                key={module.id}
-                onClick={() => setActiveTab(module.id)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                  activeTab === module.id 
-                    ? 'bg-amber-500 text-white shadow-lg shadow-amber-500/20' 
-                    : 'text-slate-500 hover:bg-slate-100'
-                }`}
-              >
-                <module.icon className="w-4 h-4" />
-                <span className="text-[10px] font-bold uppercase tracking-widest">{module.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Center: Workspace */}
-        <div className="lg:col-span-6 flex flex-col gap-6">
-          <Tabs value={activeTab} className="w-full flex-1 flex flex-col">
+        {/* Workspace */}
+        <div className="lg:col-span-8 flex flex-col gap-6">
+          <Tabs value={activeModule || 'lab'} className="w-full flex-1 flex flex-col">
             <TabsContent value="lab" className="m-0 flex-1">
               <Card className="border-slate-200 shadow-xl flex flex-col h-full overflow-hidden">
                 <CardHeader className="bg-slate-50/50 border-b">
@@ -147,7 +116,7 @@ export default function LoungeCommandCenter() {
 
             <TabsContent value="bookings" className="m-0 flex-1">
               <div className="space-y-6">
-                <Card className="border-slate-200 shadow-xl p-8 text-center space-y-6">
+                <Card className="border-slate-200 shadow-xl p-8 text-center space-y-6 h-full flex flex-col justify-center">
                   <div className="w-16 h-16 rounded-2xl bg-amber-500/5 flex items-center justify-center mx-auto">
                     <Calendar className="w-8 h-8 text-amber-500" />
                   </div>
@@ -168,7 +137,7 @@ export default function LoungeCommandCenter() {
           </Tabs>
         </div>
 
-        {/* Right: Live Preview */}
+        {/* Right Preview */}
         <div className="lg:col-span-4 flex flex-col gap-6 h-full">
           <Card className="border-slate-200 shadow-xl flex-1 flex flex-col overflow-hidden bg-slate-50/30">
             <CardHeader className="border-b bg-white/80 backdrop-blur-md py-4 px-6 flex flex-row items-center justify-between sticky top-0 z-10">
