@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useRoles } from "@/context/role-context";
@@ -71,9 +70,9 @@ export default function DashboardOverview() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {[
           { label: "Daily Volume", value: "94.2%", icon: Activity, trend: "+2.1%", color: "text-emerald-500" },
-          { label: "On-Duty Staff", value: "24", icon: Users, trend: "Stable", color: "text-primary" },
+          { label: "Active Staff", value: "24", icon: Users, trend: "Stable", color: "text-primary" },
           { label: "Revenue Index", value: "₦1.8M", icon: DollarSign, trend: "+12.5%", color: "text-slate-900" },
-          { label: "Alert Delay", value: "4ms", icon: Zap, trend: "-1ms", color: "text-blue-400" },
+          { label: "Alert Latency", value: "4ms", icon: Zap, trend: "-1ms", color: "text-blue-400" },
         ].map((stat, idx) => (
           <motion.div
             key={stat.label}
@@ -105,7 +104,7 @@ export default function DashboardOverview() {
                 Operations
               </TabsTrigger>
               <TabsTrigger value="proposals" className="data-[state=active]:bg-primary data-[state=active]:text-white font-bold text-[10px] uppercase tracking-widest px-8">
-                My Proposals
+                My Requests
               </TabsTrigger>
             </TabsList>
 
@@ -118,7 +117,7 @@ export default function DashboardOverview() {
                 <CardContent className="p-8 space-y-8">
                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                       <div className="space-y-4">
-                        <h4 className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">Management</h4>
+                        <h4 className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">Quick Actions</h4>
                         <div className="space-y-3">
                           <ActionGuard sensitivity="high" actionLabel="Flush Local Cache" className="w-full justify-start h-12" />
                           <ActionGuard sensitivity="low" actionLabel="Sync Staff Schedule" className="w-full justify-start h-12" />
@@ -129,7 +128,7 @@ export default function DashboardOverview() {
                         <div>
                           <h4 className="text-sm font-bold text-slate-900 mb-2 italic">Secure Session</h4>
                           <p className="text-[10px] text-slate-400 leading-relaxed uppercase tracking-widest">
-                            Actions are logged for security. <br/>Session ID: {currentUser.id}
+                            Actions are logged for security. <br/>ID: {currentUser.id}
                           </p>
                         </div>
                       </div>
@@ -165,7 +164,7 @@ export default function DashboardOverview() {
             <TrendingUp className="w-8 h-8 text-primary mx-auto" />
             <h4 className="text-sm font-bold text-slate-900 uppercase tracking-widest">Forecast</h4>
             <p className="text-2xl font-bold font-code text-slate-900">+18.4%</p>
-            <p className="text-[9px] text-slate-400 uppercase tracking-widest font-bold">Next Quarter Projection</p>
+            <p className="text-[9px] text-slate-400 uppercase tracking-widest font-bold">Q3 Growth Projection</p>
           </Card>
         </div>
       </div>
@@ -194,13 +193,13 @@ function BossMatrix() {
             Executive Matrix
           </h1>
           <p className="text-slate-400 font-bold uppercase tracking-[0.2em] text-[10px]">
-            Global Multi-Node Oversight & Surveillance
+            Global Corporate Oversight & Management
           </p>
         </div>
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Global Nervous System */}
+        {/* Global Overview */}
         <div className="lg:col-span-2 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {divisions.map((div, i) => (
@@ -225,7 +224,7 @@ function BossMatrix() {
                         <div className="h-1 bg-slate-100 rounded-full overflow-hidden">
                           <div className="h-full bg-primary w-[75%]" />
                         </div>
-                        <p className="text-[9px] text-slate-400 uppercase font-bold tracking-widest text-center group-hover:text-primary transition-colors">Inspect Node <ChevronRight className="inline-block w-3 h-3 ml-1" /></p>
+                        <p className="text-[9px] text-slate-400 uppercase font-bold tracking-widest text-center group-hover:text-primary transition-colors">Inspect Division <ChevronRight className="inline-block w-3 h-3 ml-1" /></p>
                       </div>
                     </CardContent>
                   </Card>
@@ -237,8 +236,8 @@ function BossMatrix() {
           <Card className="bg-white border-slate-100 professional-shadow">
             <CardHeader className="border-b border-slate-50 p-8 flex flex-row items-center justify-between">
               <div>
-                <CardTitle className="text-xl font-bold text-slate-900 uppercase italic">Live Anomaly Feed</CardTitle>
-                <CardDescription>System-wide events requiring executive review.</CardDescription>
+                <CardTitle className="text-xl font-bold text-slate-900 uppercase italic">Anomaly Feed</CardTitle>
+                <CardDescription>Critical events requiring immediate review.</CardDescription>
               </div>
               <Activity className="w-8 h-8 text-primary/10" />
             </CardHeader>
@@ -246,7 +245,7 @@ function BossMatrix() {
           </Card>
         </div>
 
-        {/* Global Actions */}
+        {/* Executive Overrides */}
         <div className="space-y-8">
           <Card className="bg-slate-900 text-white p-8 space-y-6">
             <div className="flex items-center gap-3">
@@ -254,22 +253,22 @@ function BossMatrix() {
               <h3 className="text-[10px] font-bold uppercase tracking-[0.3em]">Corporate Overrides</h3>
             </div>
             <div className="space-y-4">
-              <Button className="w-full bg-primary hover:bg-primary/90 text-[10px] font-bold uppercase tracking-widest h-12">Global System Purge</Button>
-              <Button variant="outline" className="w-full border-white/10 text-white hover:bg-white/5 text-[10px] font-bold uppercase tracking-widest h-12">Broadcast Staff Memo</Button>
-              <Button variant="outline" className="w-full border-white/10 text-white hover:bg-white/5 text-[10px] font-bold uppercase tracking-widest h-12">Lock All POS Nodes</Button>
+              <Button className="w-full bg-primary hover:bg-primary/90 text-[10px] font-bold uppercase tracking-widest h-12">System Reset</Button>
+              <Button variant="outline" className="w-full border-white/10 text-white hover:bg-white/5 text-[10px] font-bold uppercase tracking-widest h-12">Staff Broadcast</Button>
+              <Button variant="outline" className="w-full border-white/10 text-white hover:bg-white/5 text-[10px] font-bold uppercase tracking-widest h-12">Emergency Lockout</Button>
             </div>
             <p className="text-[9px] text-white/40 italic leading-relaxed text-center uppercase tracking-widest">
-              God Mode ignores all permission queues. All actions are final and logged globally.
+              Executive actions bypass all queues and are logged globally.
             </p>
           </Card>
 
           <Card className="bg-white border-slate-100 p-8 professional-shadow">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-8 font-code">Workforce Health</h3>
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-8 font-code">System Health</h3>
             <div className="space-y-6">
               {[
                 { label: "Active Nodes", value: "6/6", color: "text-emerald-500" },
                 { label: "Total Staff", value: "128", color: "text-slate-900" },
-                { label: "Audit Requests", value: "14", color: "text-primary" },
+                { label: "Pending Approvals", value: "14", color: "text-primary" },
               ].map(stat => (
                 <div key={stat.label} className="flex justify-between items-center border-b border-slate-50 pb-4">
                   <span className="text-[10px] font-bold text-slate-900 uppercase tracking-widest truncate mr-4">{stat.label}</span>

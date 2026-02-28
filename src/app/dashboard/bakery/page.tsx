@@ -21,21 +21,21 @@ export default function BakeryCommandCenter() {
   const isHOD = role === 'admin_head' || role === 'admin_boss';
 
   return (
-    <div className="h-full flex flex-col gap-6 bg-orange-50/20 p-2 rounded-3xl">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-orange-100 pb-8 px-6 pt-4">
+    <div className="h-full flex flex-col gap-6 bg-slate-50/20 p-2 rounded-3xl">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-slate-100 pb-8 px-6 pt-4">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
             <Badge variant="outline" className="bg-amber-500/10 border-amber-500/20 text-amber-700 uppercase text-[9px] tracking-widest font-bold px-3 italic">
-              Golden Crust • Division: Bakery
+              Bakery & Cake Orders
             </Badge>
             <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           </div>
-          <h1 className="text-5xl font-bold text-slate-900 tracking-tighter uppercase italic font-headline">Bakery Command</h1>
-          <p className="text-slate-400 font-bold uppercase tracking-[0.2em] text-[10px]">Cold Fermentation Logs & Custom Cake Architect</p>
+          <h1 className="text-5xl font-bold text-slate-900 tracking-tighter uppercase italic font-headline truncate">Bakery Command</h1>
+          <p className="text-slate-400 font-bold uppercase tracking-[0.2em] text-[10px]">Production Queue & Custom Designs</p>
         </div>
         <div className="flex items-center gap-3">
-          <ActionGuard sensitivity="high" actionLabel="Emergency Oven Stop" variant="destructive" />
-          <ActionGuard sensitivity="low" actionLabel="Log Fresh Batch" />
+          <ActionGuard sensitivity="high" actionLabel="Emergency Stop" variant="destructive" />
+          <ActionGuard sensitivity="low" actionLabel="Log Batch" />
         </div>
       </div>
 
@@ -44,16 +44,16 @@ export default function BakeryCommandCenter() {
         <div className="lg:col-span-8 flex flex-col gap-6">
           <Tabs value={activeModule || 'production'} className="w-full flex-1 flex flex-col">
             <TabsContent value="production" className="m-0 flex-1">
-              <Card className="border-amber-100 shadow-xl shadow-amber-500/5 h-full flex flex-col bg-white rounded-2xl overflow-hidden">
-                <CardHeader className="bg-amber-50/30 border-b border-amber-100">
+              <Card className="border-slate-100 shadow-xl shadow-amber-500/5 h-full flex flex-col bg-white rounded-2xl overflow-hidden">
+                <CardHeader className="bg-slate-50/30 border-b">
                   <CardTitle className="text-sm font-bold uppercase tracking-widest flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-amber-600" /> Live Production Tracker
+                    <Activity className="w-4 h-4 text-amber-600" /> Live Production
                   </CardTitle>
-                  <CardDescription className="text-[9px] uppercase font-bold tracking-widest text-slate-400">48-hour Cold Fermentation Batches</CardDescription>
+                  <CardDescription className="text-[9px] uppercase font-bold tracking-widest text-slate-400">Current active batches in progress</CardDescription>
                 </CardHeader>
                 <div className="p-8 space-y-8">
                   {[
-                    { name: 'Artisan Sourdough', stage: 'Cold Fermentation', progress: 65, time: '14h left' },
+                    { name: 'Artisan Sourdough', stage: 'Fermentation', progress: 65, time: '14h left' },
                     { name: 'Rustic Baguette', stage: 'Proofing', progress: 85, time: '2h left' },
                     { name: 'Butter Croissants', stage: 'Mixing', progress: 20, time: '22h left' },
                   ].map(batch => (
@@ -75,20 +75,20 @@ export default function BakeryCommandCenter() {
             </TabsContent>
 
             <TabsContent value="catalog" className="m-0 flex-1">
-              <Card className="border-amber-100 h-full p-12 text-center space-y-6 bg-white rounded-2xl">
+              <Card className="border-slate-100 h-full p-12 text-center space-y-6 bg-white rounded-2xl">
                 <Timer className="w-12 h-12 text-amber-600 mx-auto" />
-                <h3 className="text-2xl font-bold tracking-tighter italic font-headline">Bakes Catalog</h3>
-                <p className="text-sm text-slate-500 max-w-sm mx-auto">Manage public-facing artisanal catalog data.</p>
-                <ActionGuard sensitivity="low" actionLabel="New Entry" className="mx-auto bg-amber-600 hover:bg-amber-700" />
+                <h3 className="text-2xl font-bold tracking-tighter italic font-headline uppercase">Pastry Menu</h3>
+                <p className="text-sm text-slate-500 max-w-sm mx-auto">Manage public-facing artisanal catalog and seasonal items.</p>
+                <ActionGuard sensitivity="low" actionLabel="New Item" className="mx-auto bg-amber-600 hover:bg-amber-700 text-white" />
               </Card>
             </TabsContent>
 
             <TabsContent value="configurator" className="m-0 flex-1">
-              <Card className="border-amber-100 h-full p-12 text-center space-y-6 bg-white rounded-2xl">
+              <Card className="border-slate-100 h-full p-12 text-center space-y-6 bg-white rounded-2xl">
                 <Palette className="w-12 h-12 text-amber-600 mx-auto" />
-                <h3 className="text-2xl font-bold tracking-tighter italic font-headline">Custom Cake Lifecycle</h3>
-                <p className="text-sm text-slate-500 max-w-sm mx-auto">Review 3D custom cake designs and event specifications from clients before authorizing production.</p>
-                <ActionGuard sensitivity="high" actionLabel="Authorize Design Queue" className="mx-auto bg-amber-600 hover:bg-amber-700" />
+                <h3 className="text-2xl font-bold tracking-tighter italic font-headline uppercase">Custom Cake Orders</h3>
+                <p className="text-sm text-slate-500 max-w-sm mx-auto">Review 3D custom cake designs and event specifications from clients.</p>
+                <ActionGuard sensitivity="high" actionLabel="Process Orders" className="mx-auto bg-amber-600 hover:bg-amber-700 text-white" />
               </Card>
             </TabsContent>
           </Tabs>
@@ -96,11 +96,11 @@ export default function BakeryCommandCenter() {
 
         {/* Live Preview */}
         <div className="lg:col-span-4 flex flex-col gap-6 h-full">
-          <Card className="border-amber-100 shadow-xl flex-1 flex flex-col overflow-hidden bg-white rounded-2xl">
-            <CardHeader className="border-b bg-amber-50/30 py-4 px-6 flex flex-row items-center justify-between sticky top-0 z-10">
+          <Card className="border-slate-100 shadow-xl flex-1 flex flex-col overflow-hidden bg-white rounded-2xl">
+            <CardHeader className="border-b bg-slate-50/30 py-4 px-6 flex flex-row items-center justify-between sticky top-0 z-10">
               <div className="flex items-center gap-2">
                 <Eye className="w-4 h-4 text-amber-600" />
-                <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-900">Bakes Preview</h3>
+                <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-900">Live View</h3>
               </div>
               <Badge className="bg-amber-600 text-white text-[8px] uppercase tracking-widest px-2 font-bold">Staged</Badge>
             </CardHeader>
@@ -110,7 +110,7 @@ export default function BakeryCommandCenter() {
                 division="bakery" 
                 isHOD={isHOD}
                 onApprove={() => toast({ title: "Bake Published", description: "Item is now live on the catalog." })}
-                onReject={() => toast({ variant: "destructive", title: "Recalled", description: "Item draft returned to Staff for adjustment." })}
+                onReject={() => toast({ variant: "destructive", title: "Recalled", description: "Item draft returned to Staff." })}
                />
             </div>
           </Card>

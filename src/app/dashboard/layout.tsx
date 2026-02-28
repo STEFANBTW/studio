@@ -69,34 +69,34 @@ const divisionIcons: Record<string, any> = {
 
 const divisionModules: Record<string, any[]> = {
   bakery: [
-    { id: 'production', label: 'Fermentation', icon: Timer },
-    { id: 'catalog', label: 'Bakes Catalog', icon: ShoppingBasket },
-    { id: 'configurator', label: 'Cake Config', icon: Palette },
+    { id: 'production', label: 'Baking Queue', icon: Timer },
+    { id: 'catalog', label: 'Pastry Menu', icon: ShoppingBasket },
+    { id: 'configurator', label: 'Cake Orders', icon: Palette },
   ],
   dining: [
     { id: 'menu', label: 'Menu Editor', icon: ChefHat },
     { id: 'sommelier', label: 'Wine Vault', icon: WineIcon },
-    { id: 'reservations', label: 'Floor Plan', icon: Calendar },
+    { id: 'reservations', label: 'Table Map', icon: Calendar },
   ],
   games: [
     { id: 'hardware', label: 'Rig Status', icon: Monitor },
-    { id: 'tournament', label: 'Tournaments', icon: Trophy },
-    { id: 'library', label: 'Game Library', icon: Gamepad2 },
+    { id: 'tournament', label: 'Matches', icon: Trophy },
+    { id: 'library', label: 'Games', icon: Gamepad2 },
   ],
   lounge: [
-    { id: 'lab', label: 'The Lab', icon: Zap },
-    { id: 'menu', label: 'Velvet Menu', icon: WineIcon },
-    { id: 'bookings', label: 'VIP Bookings', icon: Users },
+    { id: 'lab', label: 'Drinks Lab', icon: Zap },
+    { id: 'menu', label: 'Bar Menu', icon: WineIcon },
+    { id: 'bookings', label: 'VIP Guests', icon: Users },
   ],
   market: [
-    { id: 'inventory', label: 'SKU Master', icon: Box },
+    { id: 'inventory', label: 'Stock Master', icon: Box },
     { id: 'ai', label: 'AI Analytics', icon: Cpu },
-    { id: 'wholesale', label: 'Wholesale', icon: ShoppingCart },
+    { id: 'wholesale', label: 'Bulk Orders', icon: ShoppingCart },
   ],
   water: [
-    { id: 'quality', label: 'Purity Audit', icon: ShieldCheck },
-    { id: 'logistics', label: 'Fleet Hub', icon: Truck },
-    { id: 'impact', label: 'Impact CMS', icon: BarChart3 },
+    { id: 'quality', label: 'Quality Audit', icon: ShieldCheck },
+    { id: 'logistics', label: 'Delivery Hub', icon: Truck },
+    { id: 'impact', label: 'Sustainability', icon: BarChart3 },
   ],
 };
 
@@ -162,14 +162,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <SidebarContent className="px-4">
             <SidebarGroup>
               <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-2">
-                {isBoss ? "Global Intelligence" : "Operational Menu"}
+                Operational Menu
               </SidebarGroupLabel>
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild isActive={pathname === '/dashboard'} className="h-10 rounded-lg mb-1 data-[active=true]:bg-primary data-[active=true]:text-white">
                     <Link href="/dashboard" className="flex items-center gap-3 px-3">
                       <LayoutDashboard className="w-4 h-4" />
-                      <span className="font-bold text-[10px] uppercase tracking-widest">{isBoss ? "Executive Matrix" : "Dashboard"}</span>
+                      <span className="font-bold text-[10px] uppercase tracking-widest">{isBoss ? "Executive Matrix" : "Main Dashboard"}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -179,7 +179,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     <SidebarMenuButton asChild isActive={pathname === '/dashboard/inbox'} className="h-10 rounded-lg mb-1 data-[active=true]:bg-primary data-[active=true]:text-white">
                       <Link href="/dashboard/inbox" className="flex items-center gap-3 px-3">
                         <Inbox className="w-4 h-4" />
-                        <span className="font-bold text-[10px] uppercase tracking-widest">Inbox</span>
+                        <span className="font-bold text-[10px] uppercase tracking-widest">Approvals</span>
                         {pendingCount > 0 && (
                           <Badge className="ml-auto bg-primary-foreground text-primary text-[8px] h-4 min-w-[1rem] px-1 border-none font-bold">
                             {pendingCount}
@@ -189,33 +189,32 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 )}
+
+                {/* Division Modules Integrated Directly */}
+                {currentViewingDivision && divisionModules[currentViewingDivision] && (
+                  <div className="mt-4 pt-4 border-t border-slate-200">
+                    <p className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-primary mb-3">
+                      Division Operations
+                    </p>
+                    {divisionModules[currentViewingDivision].map((module) => (
+                      <SidebarMenuItem key={module.id}>
+                        <SidebarMenuButton 
+                          isActive={activeModule === module.id}
+                          onClick={() => setActiveModule(module.id)}
+                          className="h-9 rounded-lg mb-0.5 data-[active=true]:bg-primary data-[active=true]:text-white"
+                        >
+                          <div className="flex items-center gap-3 px-3 w-full">
+                            <module.icon className="w-3.5 h-3.5" />
+                            <span className="font-bold text-[9px] uppercase tracking-widest truncate">{module.label}</span>
+                            {activeModule === module.id && <ChevronRight className="ml-auto w-3 h-3" />}
+                          </div>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </div>
+                )}
               </SidebarMenu>
             </SidebarGroup>
-
-            {currentViewingDivision && divisionModules[currentViewingDivision] && (
-              <SidebarGroup className="mt-4">
-                <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-primary mb-2">
-                  Division Modules
-                </SidebarGroupLabel>
-                <SidebarMenu>
-                  {divisionModules[currentViewingDivision].map((module) => (
-                    <SidebarMenuItem key={module.id}>
-                      <SidebarMenuButton 
-                        isActive={activeModule === module.id}
-                        onClick={() => setActiveModule(module.id)}
-                        className="h-9 rounded-lg mb-0.5 data-[active=true]:bg-primary data-[active=true]:text-white"
-                      >
-                        <div className="flex items-center gap-3 px-3 w-full">
-                          <module.icon className="w-3.5 h-3.5" />
-                          <span className="font-bold text-[9px] uppercase tracking-widest truncate">{module.label}</span>
-                          {activeModule === module.id && <ChevronRight className="ml-auto w-3 h-3" />}
-                        </div>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroup>
-            )}
 
             {isBoss && (
               <SidebarGroup className="mt-4">
@@ -235,7 +234,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         >
                           <Link href={href} className="flex items-center gap-3 px-3 w-full">
                             <Icon className="w-3.5 h-3.5" />
-                            <span className="font-bold text-[9px] uppercase tracking-widest truncate">{div} Division</span>
+                            <span className="font-bold text-[9px] uppercase tracking-widest truncate">{div} division</span>
                           </Link>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
@@ -284,7 +283,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <h2 className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.3em] leading-none mb-1">Status</h2>
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] font-bold text-slate-900 tracking-widest uppercase italic truncate">
-                    {isBoss ? "Global Surveillance Active" : `Node: ${currentUser.division.toUpperCase()}`}
+                    {isBoss ? "Global Systems Active" : `Node: ${currentUser.division.toUpperCase()}`}
                   </span>
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                 </div>
