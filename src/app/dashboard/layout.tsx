@@ -10,7 +10,6 @@ import {
   SidebarMenuButton, 
   SidebarGroup, 
   SidebarGroupLabel, 
-  SidebarGroupContent, 
   SidebarTrigger, 
   SidebarInset 
 } from "@/components/ui/sidebar";
@@ -26,7 +25,8 @@ import {
   ShieldCheck, 
   LogOut, 
   ChevronRight,
-  Globe
+  Globe,
+  Settings
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -83,36 +83,36 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-slate-950 font-body text-slate-50">
-        <Sidebar className="border-r border-white/5 bg-slate-950/80 backdrop-blur-xl">
-          <SidebarHeader className="p-8">
-            <div className="flex items-center gap-4">
-              <div className="bg-primary p-2.5 rounded-xl shadow-2xl shadow-primary/30">
-                <ShieldCheck className="w-6 h-6 text-primary-foreground" />
+      <div className="flex min-h-screen w-full bg-white font-body text-slate-900">
+        <Sidebar className="border-r border-slate-200 bg-slate-50/50">
+          <SidebarHeader className="p-6">
+            <div className="flex items-center gap-3">
+              <div className="bg-primary p-2 rounded-lg shadow-md shadow-primary/20">
+                <ShieldCheck className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-bold tracking-tighter uppercase font-headline italic leading-none">ORIENT</h1>
-                <p className="text-[9px] text-primary font-bold uppercase tracking-[0.3em] mt-1 italic">Omni Center</p>
+                <h1 className="text-lg font-bold tracking-tight text-slate-900 leading-none">ORIENT</h1>
+                <p className="text-[9px] text-primary font-bold uppercase tracking-[0.2em] mt-1">Omni Center</p>
               </div>
             </div>
           </SidebarHeader>
 
           <SidebarContent className="px-4">
             <SidebarGroup>
-              <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.4em] text-muted-foreground/40 mb-2">Navigator</SidebarGroupLabel>
+              <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-2">Navigator</SidebarGroupLabel>
               <SidebarMenu>
                 {navItems.filter(item => item.roles.includes(currentUser.role)).map((item) => (
                   <SidebarMenuItem key={item.label}>
                     <SidebarMenuButton 
                       asChild 
                       isActive={pathname === item.href}
-                      className="h-11 rounded-xl mb-1 data-[active=true]:bg-primary/10 data-[active=true]:text-primary"
+                      className="h-10 rounded-lg mb-1 data-[active=true]:bg-primary data-[active=true]:text-white"
                     >
-                      <Link href={item.href} className="flex items-center gap-4 px-4">
+                      <Link href={item.href} className="flex items-center gap-3 px-3">
                         <item.icon className="w-4 h-4" />
                         <span className="font-bold text-[10px] uppercase tracking-widest">{item.label}</span>
                         {item.badge && (
-                          <Badge className="ml-auto bg-primary text-primary-foreground text-[8px] h-4 min-w-[1rem] px-1">
+                          <Badge className="ml-auto bg-primary-foreground text-primary text-[8px] h-4 min-w-[1rem] px-1 border-none font-bold">
                             {item.badge}
                           </Badge>
                         )}
@@ -125,7 +125,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
             {isBoss && (
               <SidebarGroup className="mt-4">
-                <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.4em] text-muted-foreground/40 mb-2 italic">Global Operations</SidebarGroupLabel>
+                <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-2 italic">Global Operations</SidebarGroupLabel>
                 <SidebarMenu>
                   {(['bakery', 'market', 'dining', 'games', 'lounge', 'water'] as DivisionId[]).map((div) => {
                     const Icon = divisionIcons[div];
@@ -134,9 +134,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         <SidebarMenuButton 
                           onClick={() => setActiveDivisionView(div)}
                           isActive={activeDivisionView === div}
-                          className="h-10 rounded-xl mb-1 data-[active=true]:bg-accent/10 data-[active=true]:text-accent"
+                          className="h-9 rounded-lg mb-0.5 data-[active=true]:bg-primary/10 data-[active=true]:text-primary"
                         >
-                          <div className="flex items-center gap-4 px-4 w-full">
+                          <div className="flex items-center gap-3 px-3 w-full">
                             <Icon className="w-3.5 h-3.5" />
                             <span className="font-bold text-[9px] uppercase tracking-widest">{div} Division</span>
                             {activeDivisionView === div && <ChevronRight className="ml-auto w-3 h-3" />}
@@ -150,67 +150,62 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             )}
           </SidebarContent>
 
-          <div className="mt-auto p-8 border-t border-white/5 bg-slate-950/40">
+          <div className="mt-auto p-6 border-t border-slate-200 bg-slate-100/50">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <div className="flex items-center gap-3 cursor-pointer group">
-                  <Avatar className="h-9 w-9 border border-white/10 ring-2 ring-transparent group-hover:ring-primary/50 transition-all">
-                    <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs">{currentUser.avatar}</AvatarFallback>
+                <div className="flex items-center gap-3 cursor-pointer group hover:bg-slate-200/50 p-2 rounded-xl transition-colors">
+                  <Avatar className="h-8 w-8 border border-slate-200">
+                    <AvatarFallback className="bg-primary text-white font-bold text-[10px]">{currentUser.avatar}</AvatarFallback>
                   </Avatar>
                   <div className="flex flex-col min-w-0">
-                    <span className="text-xs font-bold text-white truncate uppercase tracking-tight">{currentUser.name}</span>
-                    <span className="text-[8px] text-muted-foreground uppercase font-bold tracking-widest truncate italic">
-                      {currentUser.role.replace('admin_', '')} • {currentUser.division}
+                    <span className="text-[10px] font-bold text-slate-900 truncate uppercase tracking-tight">{currentUser.name}</span>
+                    <span className="text-[8px] text-slate-500 uppercase font-bold tracking-widest truncate">
+                      {currentUser.role.split('_')[1]} • {currentUser.division}
                     </span>
                   </div>
                 </div>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 bg-slate-900 border-white/10 text-white">
-                <DropdownMenuLabel className="text-[10px] uppercase font-bold tracking-widest">Account Context</DropdownMenuLabel>
-                <DropdownMenuSeparator className="bg-white/5" />
-                <DropdownMenuItem className="focus:bg-white/5 cursor-pointer text-xs uppercase tracking-widest font-medium py-3">
-                  System Logs
+              <DropdownMenuContent align="end" className="w-56 bg-white border-slate-200 text-slate-900">
+                <DropdownMenuLabel className="text-[10px] uppercase font-bold tracking-widest">Session Context</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="cursor-pointer text-xs uppercase tracking-widest font-medium py-2">
+                  <Settings className="mr-2 h-3.5 w-3.5 text-slate-400" /> System Config
                 </DropdownMenuItem>
                 <DropdownMenuItem 
                   onClick={handleLogout}
-                  className="focus:bg-red-500/10 text-red-500 cursor-pointer text-xs uppercase tracking-widest font-bold py-3"
+                  className="text-red-600 focus:bg-red-50 cursor-pointer text-xs uppercase tracking-widest font-bold py-2"
                 >
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Terminate Session
+                  <LogOut className="mr-2 h-3.5 w-3.5" /> Terminate Session
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
         </Sidebar>
 
-        <SidebarInset className="flex-1 flex flex-col bg-slate-950 min-h-screen overflow-hidden">
-          <header className="h-20 flex items-center justify-between px-10 border-b border-white/5 bg-slate-950/40 backdrop-blur-md sticky top-0 z-50">
+        <SidebarInset className="flex-1 flex flex-col bg-white">
+          <header className="h-16 flex items-center justify-between px-8 border-b border-slate-200 bg-white sticky top-0 z-50 professional-shadow">
             <div className="flex items-center gap-6">
-              <SidebarTrigger className="text-muted-foreground hover:text-white transition-colors h-10 w-10 border border-white/5 rounded-xl" />
-              <div className="h-6 w-px bg-white/10" />
+              <SidebarTrigger className="text-slate-400 hover:text-primary transition-colors h-9 w-9 border border-slate-200 rounded-lg" />
+              <div className="h-5 w-px bg-slate-200" />
               <div>
-                <h2 className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-[0.3em] leading-none mb-1">Contextual Feed</h2>
+                <h2 className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.3em] leading-none mb-1">Active Context</h2>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-white tracking-widest uppercase italic">
-                    {isBoss ? `Infiltrating Division: ${activeDivisionView.toUpperCase()}` : `Division: ${currentUser.division.toUpperCase()}`}
+                  <span className="text-[10px] font-bold text-slate-900 tracking-widest uppercase italic">
+                    {isBoss ? `Inspecting: ${activeDivisionView.toUpperCase()}` : `Division: ${currentUser.division.toUpperCase()}`}
                   </span>
-                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 </div>
               </div>
             </div>
 
             <div className="flex items-center gap-4">
-              <Badge variant="outline" className="border-white/10 text-[9px] tracking-widest uppercase bg-white/5 px-3 py-1 text-slate-400">
-                Security Tier: 0{isBoss ? '1' : currentUser.role === 'admin_head' ? '2' : '3'}
+              <Badge variant="outline" className="border-slate-200 text-[8px] tracking-widest uppercase bg-slate-50 px-3 py-1 text-slate-500 font-bold">
+                Clearance Tier: 0{isBoss ? '1' : currentUser.role === 'admin_head' ? '2' : '3'}
               </Badge>
             </div>
           </header>
 
-          <main className="flex-1 p-10 overflow-y-auto relative">
-             {/* Dynamic background effect */}
-            <div className={`absolute top-0 left-1/4 w-[500px] h-[500px] rounded-full blur-[120px] pointer-events-none -z-10 ${
-              isBoss ? 'bg-primary/5' : 'bg-accent/5'
-            }`} />
+          <main className="flex-1 p-8 overflow-y-auto">
             {children}
           </main>
         </SidebarInset>

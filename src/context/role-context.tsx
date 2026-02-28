@@ -42,13 +42,27 @@ interface RoleContextType {
 
 const RoleContext = createContext<RoleContextType | undefined>(undefined);
 
-// Test Personas
+// 14 Personas: 2 Bosses, 6 HODs, 6 Staff
 export const MOCK_PERSONAS: UserProfile[] = [
-  { id: 'BOSS-001', name: 'Aliko Dangote', email: 'ceo@orient.com', role: 'admin_boss', division: 'global', avatar: 'AD' },
-  { id: 'HOD-B-001', name: 'Chef Tunde', email: 'bakery.head@orient.com', role: 'admin_head', division: 'bakery', avatar: 'CT' },
-  { id: 'STAFF-B-001', name: 'Ahmed Lawal', email: 'bakery.staff@orient.com', role: 'admin_staff', division: 'bakery', avatar: 'AL' },
-  { id: 'HOD-D-001', name: 'Sade Adu', email: 'dining.head@orient.com', role: 'admin_head', division: 'dining', avatar: 'SA' },
-  { id: 'STAFF-D-001', name: 'Michael Obi', email: 'dining.staff@orient.com', role: 'admin_staff', division: 'dining', avatar: 'MO' },
+  // Bosses
+  { id: 'BOSS-001', name: 'Aliko Dangote', email: 'boss1@orient.com', role: 'admin_boss', division: 'global', avatar: 'AD' },
+  { id: 'BOSS-002', name: 'Tony Elumelu', email: 'boss2@orient.com', role: 'admin_boss', division: 'global', avatar: 'TE' },
+  
+  // HODs
+  { id: 'HOD-B', name: 'Chef Tunde', email: 'hod.bakery@orient.com', role: 'admin_head', division: 'bakery', avatar: 'CT' },
+  { id: 'HOD-D', name: 'Sade Adu', email: 'hod.dining@orient.com', role: 'admin_head', division: 'dining', avatar: 'SA' },
+  { id: 'HOD-G', name: 'Obi Okoro', email: 'hod.games@orient.com', role: 'admin_head', division: 'games', avatar: 'OO' },
+  { id: 'HOD-L', name: 'Femi Kuti', email: 'hod.lounge@orient.com', role: 'admin_head', division: 'lounge', avatar: 'FK' },
+  { id: 'HOD-M', name: 'Ngozi Iweala', email: 'hod.market@orient.com', role: 'admin_head', division: 'market', avatar: 'NI' },
+  { id: 'HOD-W', name: 'Amina Mohammed', email: 'hod.water@orient.com', role: 'admin_head', division: 'water', avatar: 'AM' },
+
+  // Staff
+  { id: 'STAFF-B', name: 'Ahmed Lawal', email: 'staff.bakery@orient.com', role: 'admin_staff', division: 'bakery', avatar: 'AL' },
+  { id: 'STAFF-D', name: 'Michael Obi', email: 'staff.dining@orient.com', role: 'admin_staff', division: 'dining', avatar: 'MO' },
+  { id: 'STAFF-G', name: 'Liam O\'Connor', email: 'staff.games@orient.com', role: 'admin_staff', division: 'games', avatar: 'LO' },
+  { id: 'STAFF-L', name: 'Elena Rossi', email: 'staff.lounge@orient.com', role: 'admin_staff', division: 'lounge', avatar: 'ER' },
+  { id: 'STAFF-M', name: 'Sarah Jenkins', email: 'staff.market@orient.com', role: 'admin_staff', division: 'market', avatar: 'SJ' },
+  { id: 'STAFF-W', name: 'David K.', email: 'staff.water@orient.com', role: 'admin_staff', division: 'water', avatar: 'DK' },
 ];
 
 export function RoleProvider({ children }: { children: ReactNode }) {
@@ -56,12 +70,12 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   const [activeDivisionView, setActiveDivisionView] = useState<DivisionId>('global');
   const [requests, setRequests] = useState<ApprovalRequest[]>([
     {
-      id: 'REQ-1',
-      requesterId: 'STAFF-B-001',
+      id: 'REQ-INIT',
+      requesterId: 'STAFF-B',
       requesterName: 'Ahmed Lawal',
       targetRoleId: 'admin_head',
       division: 'bakery',
-      actionLabel: 'Price Update: Sourdough',
+      actionLabel: 'Sourdough Price Adjustment',
       description: 'Increasing price due to wheat shortage',
       oldValue: '₦3,500',
       newValue: '₦4,200',
@@ -70,7 +84,6 @@ export function RoleProvider({ children }: { children: ReactNode }) {
     }
   ]);
 
-  // Sync active view when user changes
   useEffect(() => {
     if (currentUser) {
       setActiveDivisionView(currentUser.division);
