@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import { useRoles, type ApprovalRequest } from '@/context/role-context';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Check, X, ArrowRightLeft, MessageSquare, Clock, User } from 'lucide-react';
@@ -17,11 +16,8 @@ export function ApprovalInbox() {
 
   if (!currentUser) return null;
 
-  // Filter requests destined for this user's authority tier
   const filteredRequests = requests.filter(req => {
-    // Boss sees everything meant for Boss
     if (currentUser.role === 'admin_boss') return req.targetRoleId === 'admin_boss' && req.status === 'pending';
-    // Head sees everything for Head in their division
     if (currentUser.role === 'admin_head') return req.targetRoleId === 'admin_head' && req.division === currentUser.division && req.status === 'pending';
     return false;
   });
@@ -48,7 +44,7 @@ export function ApprovalInbox() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="group bg-slate-900/40 border border-white/5 rounded-xl p-5 hover:border-primary/20 transition-all backdrop-blur-md"
+              className="group bg-white border border-slate-200 rounded-xl p-5 hover:border-primary/40 transition-all shadow-sm"
             >
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div className="flex-1 space-y-3">
@@ -56,29 +52,29 @@ export function ApprovalInbox() {
                     <Badge className="bg-primary/20 text-primary border-none text-[8px] uppercase tracking-widest font-bold">
                       {req.division}
                     </Badge>
-                    <span className="text-[10px] text-muted-foreground uppercase font-bold flex items-center gap-1">
+                    <span className="text-[10px] text-slate-400 uppercase font-bold flex items-center gap-1">
                       <Clock className="w-3 h-3" /> Just now
                     </span>
                   </div>
                   
                   <div>
-                    <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                      <User className="w-3.5 h-3.5 text-muted-foreground" />
+                    <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                      <User className="w-3.5 h-3.5 text-slate-400" />
                       {req.requesterName} proposes: {req.actionLabel}
                     </h4>
-                    <p className="text-xs text-muted-foreground mt-1 italic">{req.description}</p>
+                    <p className="text-xs text-slate-500 mt-1 italic">{req.description}</p>
                   </div>
 
                   {req.oldValue && req.newValue && (
-                    <div className="flex items-center gap-4 bg-slate-950/50 p-3 rounded-lg border border-white/5">
+                    <div className="flex items-center gap-4 bg-slate-50 p-3 rounded-lg border border-slate-100">
                       <div className="flex flex-col">
-                        <span className="text-[8px] uppercase text-muted-foreground font-bold">Current</span>
-                        <span className="text-xs text-white/60 line-through">{req.oldValue}</span>
+                        <span className="text-[8px] uppercase text-slate-400 font-bold">Current</span>
+                        <span className="text-xs text-slate-500 line-through">{req.oldValue}</span>
                       </div>
                       <ArrowRightLeft className="w-3 h-3 text-primary" />
                       <div className="flex flex-col">
                         <span className="text-[8px] uppercase text-primary font-bold">Proposed</span>
-                        <span className="text-xs text-emerald-500 font-bold">{req.newValue}</span>
+                        <span className="text-xs text-emerald-600 font-bold">{req.newValue}</span>
                       </div>
                     </div>
                   )}
@@ -105,16 +101,16 @@ export function ApprovalInbox() {
             </motion.div>
           ))
         ) : (
-          <div className="p-12 text-center bg-slate-900/20 border border-white/5 border-dashed rounded-2xl">
-            <Check className="w-8 h-8 text-muted-foreground/30 mx-auto mb-4" />
-            <h5 className="text-sm font-bold text-white uppercase tracking-widest">Inbox Zero</h5>
-            <p className="text-xs text-muted-foreground mt-2">No pending proposals require your clearance.</p>
+          <div className="p-12 text-center bg-slate-50 border border-slate-200 border-dashed rounded-2xl">
+            <Check className="w-8 h-8 text-slate-200 mx-auto mb-4" />
+            <h5 className="text-sm font-bold text-slate-900 uppercase tracking-widest">Inbox Zero</h5>
+            <p className="text-xs text-slate-400 mt-2">No pending proposals require your clearance.</p>
           </div>
         )}
       </AnimatePresence>
 
       <Dialog open={!!selectedRequest} onOpenChange={(o) => !o && setSelectedRequest(null)}>
-        <DialogContent className="bg-slate-950 border-white/10 text-white max-w-md">
+        <DialogContent className="bg-white border-slate-200 text-slate-900 max-w-md">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold tracking-tighter flex items-center gap-2">
               <MessageSquare className="w-5 h-5 text-red-500" />
@@ -122,14 +118,14 @@ export function ApprovalInbox() {
             </DialogTitle>
           </DialogHeader>
           <div className="py-6 space-y-4">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-slate-500">
               Per corporate governance, all declined proposals must include an actionable reason for the requester.
             </p>
             <Textarea 
               placeholder="e.g., Budget constraints for Q3, or incorrect margin calculation..."
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="bg-slate-900 border-white/10 min-h-[120px] focus:ring-primary"
+              className="bg-slate-50 border-slate-200 min-h-[120px] focus:ring-primary text-slate-900"
             />
           </div>
           <DialogFooter>

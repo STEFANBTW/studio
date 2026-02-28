@@ -4,21 +4,21 @@ import React from 'react';
 import { useRoles } from '@/context/role-context';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Clock, CheckCircle2, XCircle, MessageCircle, ArrowRight } from 'lucide-react';
+import { Clock, CheckCircle2, XCircle, MessageCircle } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export function RequestStatusTable() {
   const { currentUser, requests } = useRoles();
 
   if (!currentUser) return null;
 
-  // Show requests made by this user
   const myRequests = requests.filter(req => req.requesterId === currentUser.id);
 
   return (
-    <div className="bg-slate-950/40 rounded-xl border border-white/5 overflow-hidden">
+    <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
       <Table>
-        <TableHeader className="bg-slate-950/80">
-          <TableRow className="border-white/5">
+        <TableHeader className="bg-slate-50">
+          <TableRow className="border-slate-100">
             <TableHead className="text-[10px] font-bold uppercase tracking-widest text-primary">Proposal</TableHead>
             <TableHead className="text-[10px] font-bold uppercase tracking-widest text-primary">Authority</TableHead>
             <TableHead className="text-[10px] font-bold uppercase tracking-widest text-primary">Status</TableHead>
@@ -28,15 +28,15 @@ export function RequestStatusTable() {
         <TableBody>
           {myRequests.length > 0 ? (
             myRequests.map((req) => (
-              <TableRow key={req.id} className="border-white/5 hover:bg-white/[0.02] transition-colors">
+              <TableRow key={req.id} className="border-slate-50 hover:bg-slate-50/50 transition-colors">
                 <TableCell>
                   <div className="flex flex-col">
-                    <span className="text-sm font-bold text-white">{req.actionLabel}</span>
-                    <span className="text-[10px] text-muted-foreground italic truncate max-w-[200px]">{req.description}</span>
+                    <span className="text-sm font-bold text-slate-900">{req.actionLabel}</span>
+                    <span className="text-[10px] text-slate-400 italic truncate max-w-[200px]">{req.description}</span>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge variant="outline" className="text-[8px] tracking-tighter uppercase bg-white/5 border-none">
+                  <Badge variant="outline" className="text-[8px] tracking-tighter uppercase bg-slate-100 border-none text-slate-600">
                     {req.targetRoleId.replace('admin_', '')}
                   </Badge>
                 </TableCell>
@@ -56,21 +56,21 @@ export function RequestStatusTable() {
                 </TableCell>
                 <TableCell className="text-right">
                   {req.declineReason ? (
-                    <div className="flex items-center justify-end gap-2 text-red-400">
+                    <div className="flex items-center justify-end gap-2 text-red-500">
                       <MessageCircle className="w-3.5 h-3.5" />
                       <span className="text-[10px] italic font-medium">{req.declineReason}</span>
                     </div>
                   ) : req.status === 'approved' ? (
                     <span className="text-[10px] text-emerald-500 italic">Implemented globally</span>
                   ) : (
-                    <span className="text-[10px] text-muted-foreground italic">Awaiting review...</span>
+                    <span className="text-[10px] text-slate-400 italic">Awaiting review...</span>
                   )}
                 </TableCell>
               </TableRow>
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={4} className="h-24 text-center text-muted-foreground text-[10px] uppercase tracking-widest">
+              <TableCell colSpan={4} className="h-24 text-center text-slate-400 text-[10px] uppercase tracking-widest">
                 You have not drafted any node proposals yet.
               </TableCell>
             </TableRow>
@@ -79,9 +79,4 @@ export function RequestStatusTable() {
       </Table>
     </div>
   );
-}
-
-// Utility to merge classes
-function cn(...inputs: any[]) {
-  return inputs.filter(Boolean).join(' ');
 }

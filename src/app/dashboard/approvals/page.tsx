@@ -1,15 +1,15 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { useRoles } from "@/context/role-context";
 import { useCollection, useFirestore } from "@/firebase";
 import { doc, updateDoc, collection, query, where } from "firebase/firestore";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Check, X, Clock, User, ShieldAlert, UserPlus } from "lucide-react";
+import { Check, X, Clock, User, UserPlus } from "lucide-react";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
 import { toast } from "@/hooks/use-toast";
@@ -22,70 +22,61 @@ const fadeInUp = {
 };
 
 export default function ApprovalsPage() {
-  const { role, division, profile } = useRoles();
+  const { role, division } = useRoles();
   const firestore = useFirestore();
 
   const isBoss = role === 'admin_boss';
   
-  // Real-time Enrollment Requests (Boss Only)
   const enrollmentQuery = useMemo(() => {
     if (!firestore || !isBoss) return null;
     return query(collection(firestore, 'enrollmentRequests'), where('status', '==', 'pending'));
   }, [firestore, isBoss]);
   
-  const { data: enrollmentRequests, loading: enrollmentLoading } = useCollection(enrollmentQuery);
+  const { data: enrollmentRequests } = useCollection(enrollmentQuery);
 
   const handleApproveEnrollment = async (reqId: string, uid: string) => {
     if (!firestore) return;
-    try {
-      await updateDoc(doc(firestore, "enrollmentRequests", reqId), { status: "approved" });
-      await updateDoc(doc(firestore, "users", uid), { status: "active" });
-      toast({ title: "Clearance Granted", description: "User has been activated." });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Action Failed", description: "Failed to update clearance." });
-    }
+    updateDoc(doc(firestore, "enrollmentRequests", reqId), { status: "approved" });
+    updateDoc(doc(firestore, "users", uid), { status: "active" });
+    toast({ title: "Access Granted", description: "User has been activated." });
   };
 
   const handleDeclineEnrollment = async (reqId: string, uid: string) => {
     if (!firestore) return;
-    try {
-      await updateDoc(doc(firestore, "enrollmentRequests", reqId), { status: "rejected" });
-      await updateDoc(doc(firestore, "users", uid), { status: "rejected" });
-      toast({ title: "Clearance Denied", description: "Enrollment request rejected." });
-    } catch (e) {
-      toast({ variant: "destructive", title: "Action Failed", description: "Failed to update clearance." });
-    }
+    updateDoc(doc(firestore, "enrollmentRequests", reqId), { status: "rejected" });
+    updateDoc(doc(firestore, "users", uid), { status: "rejected" });
+    toast({ title: "Access Denied", description: "Enrollment request rejected." });
   };
 
   return (
     <div className="space-y-6 max-w-[1200px] mx-auto">
       <motion.div {...fadeInUp} className="flex flex-col gap-2">
-        <h1 className="text-4xl font-bold text-white tracking-tighter">Approval Center</h1>
-        <p className="text-muted-foreground font-medium italic">
+        <h1 className="text-4xl font-bold text-slate-900 tracking-tighter">Approval Center</h1>
+        <p className="text-slate-500 font-medium italic">
           {isBoss ? "Reviewing global policy changes and staff enrollment." : `Reviewing Staff requests for ${division} operations.`}
         </p>
       </motion.div>
 
       <Tabs defaultValue="operational" className="w-full">
-        <TabsList className="bg-slate-900/50 border border-white/5 p-1 h-12 mb-6">
-          <TabsTrigger value="operational" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] uppercase tracking-widest px-8">
+        <TabsList className="bg-slate-100 border border-slate-200 p-1 h-12 mb-6">
+          <TabsTrigger value="operational" className="data-[state=active]:bg-primary data-[state=active]:text-white font-bold text-[10px] uppercase tracking-widest px-8">
             <Clock className="w-3.5 h-3.5 mr-2" /> Operational Queue
           </TabsTrigger>
           {isBoss && (
-            <TabsTrigger value="enrollment" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground font-bold text-[10px] uppercase tracking-widest px-8">
+            <TabsTrigger value="enrollment" className="data-[state=active]:bg-primary data-[state=active]:text-white font-bold text-[10px] uppercase tracking-widest px-8">
               <UserPlus className="w-3.5 h-3.5 mr-2" /> Enrollment Requests
             </TabsTrigger>
           )}
         </TabsList>
 
         <TabsContent value="operational">
-          <Card className="bg-slate-900/40 border-white/5 gold-glow p-12 flex flex-col items-center justify-center text-center space-y-4 backdrop-blur-md">
-            <div className="h-12 w-12 rounded-full bg-slate-800 flex items-center justify-center border border-white/5">
+          <Card className="bg-white border-slate-200 p-12 flex flex-col items-center justify-center text-center space-y-4 shadow-sm">
+            <div className="h-12 w-12 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100">
               <Check className="h-6 w-6 text-emerald-500" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-white">Queue Clear</h3>
-              <p className="text-sm text-muted-foreground">No pending operational requests require your authorization.</p>
+              <h3 className="text-lg font-bold text-slate-900">Queue Clear</h3>
+              <p className="text-sm text-slate-500">No pending operational requests require your authorization.</p>
             </div>
           </Card>
         </TabsContent>
@@ -94,10 +85,10 @@ export default function ApprovalsPage() {
           <TabsContent value="enrollment">
             <motion.div {...fadeInUp} transition={{ delay: 0.2 }}>
               {enrollmentRequests && enrollmentRequests.length > 0 ? (
-                <Card className="bg-slate-900/40 border-white/5 gold-glow overflow-hidden backdrop-blur-md">
+                <Card className="bg-white border-slate-200 overflow-hidden shadow-sm">
                   <Table>
-                    <TableHeader className="bg-slate-950/50">
-                      <TableRow className="border-white/5">
+                    <TableHeader className="bg-slate-50">
+                      <TableRow className="border-slate-100">
                         <TableHead className="text-[10px] font-bold uppercase tracking-widest text-primary">Applicant</TableHead>
                         <TableHead className="text-[10px] font-bold uppercase tracking-widest text-primary">Requested Division</TableHead>
                         <TableHead className="text-[10px] font-bold uppercase tracking-widest text-primary">Submitted</TableHead>
@@ -106,22 +97,22 @@ export default function ApprovalsPage() {
                     </TableHeader>
                     <TableBody>
                       {enrollmentRequests.map((req: any) => (
-                        <TableRow key={req.id} className="border-white/5 hover:bg-white/[0.02]">
+                        <TableRow key={req.id} className="border-slate-50 hover:bg-slate-50/50">
                           <TableCell>
                             <div className="flex items-center gap-2">
-                              <User className="w-3.5 h-3.5 text-muted-foreground" />
+                              <User className="w-3.5 h-3.5 text-slate-400" />
                               <div className="flex flex-col">
-                                <span className="text-sm font-bold text-white">{req.name}</span>
-                                <span className="text-[10px] text-muted-foreground">{req.email}</span>
+                                <span className="text-sm font-bold text-slate-900">{req.name}</span>
+                                <span className="text-[10px] text-slate-400">{req.email}</span>
                               </div>
                             </div>
                           </TableCell>
                           <TableCell>
-                            <Badge variant="outline" className="text-[10px] uppercase border-primary/20 text-primary">
+                            <Badge variant="outline" className="text-[10px] uppercase border-primary/20 text-primary bg-primary/5">
                               {req.requestedDivision}
                             </Badge>
                           </TableCell>
-                          <TableCell className="text-xs text-muted-foreground">
+                          <TableCell className="text-xs text-slate-500">
                             {req.timestamp?.seconds ? format(new Date(req.timestamp.seconds * 1000), 'MMM d, HH:mm') : 'Recent'}
                           </TableCell>
                           <TableCell className="text-right">
@@ -130,14 +121,14 @@ export default function ApprovalsPage() {
                                 variant="ghost" 
                                 size="sm" 
                                 onClick={() => handleDeclineEnrollment(req.id, req.uid)}
-                                className="h-8 w-8 p-0 text-red-500 hover:bg-red-500/10"
+                                className="h-8 w-8 p-0 text-red-500 hover:bg-red-50"
                               >
                                 <X className="w-4 h-4" />
                               </Button>
                               <Button 
                                 size="sm" 
                                 onClick={() => handleApproveEnrollment(req.id, req.uid)}
-                                className="h-8 bg-primary text-primary-foreground font-bold text-[10px] uppercase px-4"
+                                className="h-8 bg-primary text-white font-bold text-[10px] uppercase px-4"
                               >
                                 Grant Access
                               </Button>
@@ -149,13 +140,13 @@ export default function ApprovalsPage() {
                   </Table>
                 </Card>
               ) : (
-                <Card className="bg-slate-900/40 border-white/5 p-12 flex flex-col items-center justify-center text-center space-y-4">
-                  <div className="h-12 w-12 rounded-full bg-slate-800 flex items-center justify-center border border-white/5">
-                    <UserPlus className="h-6 w-6 text-muted-foreground" />
+                <Card className="bg-white border-slate-200 p-12 flex flex-col items-center justify-center text-center space-y-4 shadow-sm">
+                  <div className="h-12 w-12 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100">
+                    <UserPlus className="h-6 w-6 text-slate-300" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-white">No Pending Applicants</h3>
-                    <p className="text-sm text-muted-foreground">All enrollment requests have been processed.</p>
+                    <h3 className="text-lg font-bold text-slate-900">No Pending Applicants</h3>
+                    <p className="text-sm text-slate-500">All enrollment requests have been processed.</p>
                   </div>
                 </Card>
               )}
