@@ -115,12 +115,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     const parts = pathname.split('/');
     const urlDivision = parts[2];
     
-    // If Boss is inspecting a specific node URL
     if (urlDivision && divisionModules[urlDivision]) {
       return urlDivision;
     }
     
-    // For Staff/HOD, always use their assigned node context
     if (currentUser.role !== 'admin_boss') {
       return currentUser.division;
     }
@@ -162,7 +160,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </div>
               <div className="min-w-0">
                 <h1 className="text-lg font-bold tracking-tight text-slate-900 leading-none">ORIENT</h1>
-                <p className="text-[9px] text-primary font-bold uppercase tracking-[0.2em] mt-1">Command Center</p>
+                <p className="text-[9px] text-primary font-bold uppercase tracking-[0.2em] mt-1">Management Portal</p>
               </div>
             </div>
           </SidebarHeader>
@@ -170,14 +168,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <SidebarContent className="px-4">
             <SidebarGroup>
               <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-2">
-                Personal Menu
+                General
               </SidebarGroupLabel>
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild isActive={pathname === '/dashboard'} className="h-10 rounded-lg mb-1 data-[active=true]:bg-primary data-[active=true]:text-white">
                     <Link href="/dashboard" className="flex items-center gap-3 px-3">
                       <LayoutDashboard className="w-4 h-4" />
-                      <span className="font-bold text-[10px] uppercase tracking-widest">{isBoss ? "Executive Matrix" : "Dashboard Overview"}</span>
+                      <span className="font-bold text-[10px] uppercase tracking-widest">{isBoss ? "Company Overview" : "My Dashboard"}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -200,7 +198,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </SidebarMenu>
             </SidebarGroup>
 
-            {/* Division-Specific Modules directly in sidebar */}
             {activeDivisionContext && divisionModules[activeDivisionContext] && (
               <SidebarGroup className="mt-4">
                 <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-primary mb-2">
@@ -229,7 +226,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             {isBoss && (
               <SidebarGroup className="mt-4">
                 <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-2">
-                  Node Inspection
+                  View Divisions
                 </SidebarGroupLabel>
                 <SidebarMenu>
                   {['bakery', 'dining', 'games', 'lounge', 'market', 'water'].map((div) => {
@@ -244,7 +241,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         >
                           <Link href={href} className="flex items-center gap-3 px-3 w-full">
                             <Icon className="w-4 h-4" />
-                            <span className="font-bold text-[10px] uppercase tracking-widest truncate">{div} Division</span>
+                            <span className="font-bold text-[10px] uppercase tracking-widest truncate">{div}</span>
                           </Link>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
@@ -293,7 +290,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <h2 className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.3em] leading-none mb-1">Status</h2>
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] font-bold text-slate-900 tracking-widest uppercase italic truncate">
-                    {isBoss ? "Global Systems Active" : `Node: ${currentUser.division.toUpperCase()}`}
+                    {isBoss ? "Global System Active" : `Current Division: ${currentUser.division.toUpperCase()}`}
                   </span>
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                 </div>

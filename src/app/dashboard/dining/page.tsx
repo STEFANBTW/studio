@@ -37,15 +37,15 @@ export default function DiningCommandCenter() {
         <div className="space-y-1">
           <div className="flex items-center gap-3">
             <Badge className="bg-primary/10 text-primary border-primary/20 uppercase text-[9px] tracking-widest font-bold px-3">
-              Dining Node
+              Dining Division
             </Badge>
             <div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           </div>
-          <h1 className="text-5xl font-bold text-slate-900 tracking-tighter uppercase italic font-headline truncate">Dining Command</h1>
-          <p className="text-slate-400 font-bold uppercase tracking-[0.2em] text-[10px]">Wine Collection & Service Logistics</p>
+          <h1 className="text-5xl font-bold text-slate-900 tracking-tighter uppercase italic font-headline truncate">Dining Manager</h1>
+          <p className="text-slate-400 font-bold uppercase tracking-[0.2em] text-[10px]">Menu, Wine Vault & Table Management</p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          <ActionGuard sensitivity="high" actionLabel="Emergency Stop" variant="destructive" />
+          <ActionGuard sensitivity="high" actionLabel="Stop Service" variant="destructive" />
           <ActionGuard sensitivity="low" actionLabel="Sync Menu" />
         </div>
       </div>
@@ -65,7 +65,7 @@ export default function DiningCommandCenter() {
                   <div className="relative max-w-[200px] w-full shrink-0">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                     <Input 
-                      placeholder="Search..." 
+                      placeholder="Search menu..." 
                       className="pl-9 h-8 text-[10px] border-slate-200"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
@@ -78,7 +78,7 @@ export default function DiningCommandCenter() {
                       <TableRow>
                         <TableHead className="text-[9px] font-bold uppercase tracking-widest py-4">Item</TableHead>
                         <TableHead className="text-[9px] font-bold uppercase tracking-widest text-right">Price</TableHead>
-                        <TableHead className="text-[9px] font-bold uppercase tracking-widest text-right">Action</TableHead>
+                        <TableHead className="text-[9px] font-bold uppercase tracking-widest text-right">Status</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -103,7 +103,7 @@ export default function DiningCommandCenter() {
                             <span className="text-[10px] font-bold text-slate-900 font-code">₦{item.price.toLocaleString()}</span>
                           </TableCell>
                           <TableCell className="text-right">
-                            <ActionGuard sensitivity="low" actionLabel="Stage" size="sm" variant="ghost" />
+                            <ActionGuard sensitivity="low" actionLabel="Stage Edits" size="sm" variant="ghost" />
                           </TableCell>
                         </TableRow>
                       ))}
@@ -119,7 +119,7 @@ export default function DiningCommandCenter() {
                   <Calendar className="w-8 h-8 text-primary" />
                 </div>
                 <div className="space-y-2">
-                  <h3 className="text-2xl font-bold text-slate-900 tracking-tighter italic font-headline">Floor Plan</h3>
+                  <h3 className="text-2xl font-bold text-slate-900 tracking-tighter italic font-headline">Table Assignments</h3>
                   <p className="text-xs text-slate-400 max-w-sm mx-auto uppercase tracking-widest font-bold">Manage guest seating and VIP arrivals</p>
                 </div>
                 <div className="grid grid-cols-4 gap-4 w-full max-w-md">
@@ -127,12 +127,12 @@ export default function DiningCommandCenter() {
                     <div key={i} className={`aspect-square rounded-xl border flex flex-col items-center justify-center gap-1 cursor-pointer transition-all hover:scale-105 ${i === 4 ? 'bg-primary/10 border-primary/20 shadow-inner' : 'bg-white border-slate-100'}`}>
                       <span className="text-[10px] font-bold text-slate-900">T-{i}</span>
                       <Badge className={`text-[8px] h-3 px-1 border-none ${i === 4 ? 'bg-primary' : 'bg-emerald-500'}`}>
-                        {i === 4 ? 'VIP' : 'AV'}
+                        {i === 4 ? 'VIP' : 'Available'}
                       </Badge>
                     </div>
                   ))}
                 </div>
-                <ActionGuard sensitivity="low" actionLabel="Update Slots" />
+                <ActionGuard sensitivity="low" actionLabel="Update Availability" />
               </Card>
             </TabsContent>
           </Tabs>
@@ -144,17 +144,17 @@ export default function DiningCommandCenter() {
             <CardHeader className="border-b bg-white/80 py-4 px-6 flex flex-row items-center justify-between sticky top-0 z-10">
               <div className="flex items-center gap-2">
                 <Eye className="w-4 h-4 text-primary" />
-                <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-900">Live State</h3>
+                <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-900">Live Preview</h3>
               </div>
-              <Badge className="bg-emerald-500 text-white text-[8px] uppercase tracking-widest px-2 font-bold shrink-0">Synced</Badge>
+              <Badge className="bg-emerald-500 text-white text-[8px] uppercase tracking-widest px-2 font-bold shrink-0">Online</Badge>
             </CardHeader>
             <div className="flex-1 overflow-auto p-0">
                <LivePreview 
                 item={selectedItem || diningMenu[0]} 
                 division="dining" 
                 isHOD={isHOD}
-                onApprove={() => toast({ title: "Published", description: "Menu updated successfully." })}
-                onReject={() => toast({ variant: "destructive", title: "Recalled", description: "Draft returned to staff." })}
+                onApprove={() => toast({ title: "Updated", description: "Menu has been updated successfully." })}
+                onReject={() => toast({ variant: "destructive", title: "Rejected", description: "Draft returned to staff." })}
                />
             </div>
           </Card>

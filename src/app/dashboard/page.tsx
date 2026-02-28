@@ -44,23 +44,23 @@ export default function DashboardOverview() {
       >
         <div className="space-y-3">
           <div className="flex items-center gap-3">
-            <Badge className="bg-primary/10 text-primary border-primary/20 text-[9px] font-bold tracking-[0.2em] px-3">
-              NODE: {currentUser.division.toUpperCase()}
+            <Badge className="bg-primary/10 text-primary border-primary/20 text-[9px] font-bold tracking-[0.2em] px-3 uppercase">
+              Division: {currentUser.division.toUpperCase()}
             </Badge>
-            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
           </div>
           <h1 className="text-6xl font-bold text-slate-900 tracking-tighter uppercase font-headline italic">
-            Command Center
+            Dashboard
           </h1>
           <p className="text-slate-400 font-medium flex items-center gap-2 text-xs uppercase tracking-widest">
-            System Status: <span className="text-emerald-500 font-bold">Nominal</span>
+            System Status: <span className="text-emerald-500 font-bold">Active</span>
           </p>
         </div>
         
         <div className="flex items-center gap-3">
           <ActionGuard 
             sensitivity="high" 
-            actionLabel="Resync Node" 
+            actionLabel="Refresh Division" 
             variant="outline" 
             className="border-slate-200"
           />
@@ -71,8 +71,8 @@ export default function DashboardOverview() {
         {[
           { label: "Daily Volume", value: "94.2%", icon: Activity, trend: "+2.1%", color: "text-emerald-500" },
           { label: "Active Staff", value: "24", icon: Users, trend: "Stable", color: "text-primary" },
-          { label: "Revenue Index", value: "₦1.8M", icon: DollarSign, trend: "+12.5%", color: "text-slate-900" },
-          { label: "Alert Latency", value: "4ms", icon: Zap, trend: "-1ms", color: "text-blue-400" },
+          { label: "Revenue", value: "₦1.8M", icon: DollarSign, trend: "+12.5%", color: "text-slate-900" },
+          { label: "System Response", value: "4ms", icon: Zap, trend: "-1ms", color: "text-blue-400" },
         ].map((stat, idx) => (
           <motion.div
             key={stat.label}
@@ -101,7 +101,7 @@ export default function DashboardOverview() {
           <Tabs defaultValue="operations" className="w-full">
             <TabsList className="bg-slate-100 border border-slate-200 p-1 h-12 mb-6 w-fit">
               <TabsTrigger value="operations" className="data-[state=active]:bg-primary data-[state=active]:text-white font-bold text-[10px] uppercase tracking-widest px-8">
-                Operations
+                Daily Operations
               </TabsTrigger>
               <TabsTrigger value="proposals" className="data-[state=active]:bg-primary data-[state=active]:text-white font-bold text-[10px] uppercase tracking-widest px-8">
                 My Requests
@@ -112,15 +112,15 @@ export default function DashboardOverview() {
               <Card className="bg-white border-slate-100 professional-shadow">
                 <CardHeader className="border-b border-slate-50 p-8">
                   <CardTitle className="text-xl font-bold text-slate-900 uppercase italic">Division Status</CardTitle>
-                  <CardDescription>Live telemetry for the {currentUser.division} node.</CardDescription>
+                  <CardDescription>Real-time updates for the {currentUser.division} division.</CardDescription>
                 </CardHeader>
                 <CardContent className="p-8 space-y-8">
                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                       <div className="space-y-4">
                         <h4 className="text-[10px] font-bold text-primary uppercase tracking-[0.2em]">Quick Actions</h4>
                         <div className="space-y-3">
-                          <ActionGuard sensitivity="high" actionLabel="Flush Local Cache" className="w-full justify-start h-12" />
-                          <ActionGuard sensitivity="low" actionLabel="Sync Staff Schedule" className="w-full justify-start h-12" />
+                          <ActionGuard sensitivity="high" actionLabel="Clear Cache" className="w-full justify-start h-12" />
+                          <ActionGuard sensitivity="low" actionLabel="Update Schedule" className="w-full justify-start h-12" />
                         </div>
                       </div>
                       <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100 flex flex-col justify-center items-center text-center space-y-4">
@@ -128,7 +128,7 @@ export default function DashboardOverview() {
                         <div>
                           <h4 className="text-sm font-bold text-slate-900 mb-2 italic">Secure Session</h4>
                           <p className="text-[10px] text-slate-400 leading-relaxed uppercase tracking-widest">
-                            Actions are logged for security. <br/>ID: {currentUser.id}
+                            Activity is logged for security. <br/>ID: {currentUser.id}
                           </p>
                         </div>
                       </div>
@@ -145,12 +145,12 @@ export default function DashboardOverview() {
 
         <div className="space-y-8">
           <Card className="bg-white border-slate-100 p-8 professional-shadow">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-8 font-code">Market Intel</h3>
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-8 font-code">Market Intelligence</h3>
             <div className="space-y-6">
               {[
-                { label: "Supply Chain", status: "Nominal", color: "text-emerald-500" },
-                { label: "Efficiency", status: "Optimal", color: "text-emerald-500" },
-                { label: "Revenue Drift", status: "2% High", color: "text-amber-500" },
+                { label: "Supply Chain", status: "Active", color: "text-emerald-500" },
+                { label: "Performance", status: "Good", color: "text-emerald-500" },
+                { label: "Revenue Change", status: "2% High", color: "text-amber-500" },
               ].map(intel => (
                 <div key={intel.label} className="flex justify-between items-center border-b border-slate-50 pb-4">
                   <span className="text-[10px] font-bold text-slate-900 uppercase tracking-widest truncate mr-4">{intel.label}</span>
@@ -162,9 +162,9 @@ export default function DashboardOverview() {
 
           <Card className="bg-primary/5 border-primary/10 p-8 text-center space-y-4">
             <TrendingUp className="w-8 h-8 text-primary mx-auto" />
-            <h4 className="text-sm font-bold text-slate-900 uppercase tracking-widest">Forecast</h4>
+            <h4 className="text-sm font-bold text-slate-900 uppercase tracking-widest">Growth Forecast</h4>
             <p className="text-2xl font-bold font-code text-slate-900">+18.4%</p>
-            <p className="text-[9px] text-slate-400 uppercase tracking-widest font-bold">Q3 Growth Projection</p>
+            <p className="text-[9px] text-slate-400 uppercase tracking-widest font-bold">Q3 Projection</p>
           </Card>
         </div>
       </div>
@@ -184,22 +184,21 @@ function BossMatrix() {
       >
         <div className="space-y-3">
           <div className="flex items-center gap-3">
-            <Badge className="bg-primary text-white border-none text-[9px] font-bold tracking-[0.2em] px-3 italic">
-              GOD MODE ACTIVE
+            <Badge className="bg-primary text-white border-none text-[9px] font-bold tracking-[0.2em] px-3 uppercase">
+              Global Access
             </Badge>
-            <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+            <div className="w-1.5 h-1.5 rounded-full bg-primary" />
           </div>
           <h1 className="text-7xl font-bold text-slate-900 tracking-tighter uppercase font-headline italic">
-            Executive Matrix
+            Company Overview
           </h1>
           <p className="text-slate-400 font-bold uppercase tracking-[0.2em] text-[10px]">
-            Global Corporate Oversight & Management
+            Global Corporate Oversight & Performance
           </p>
         </div>
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Global Overview */}
         <div className="lg:col-span-2 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {divisions.map((div, i) => (
@@ -224,7 +223,9 @@ function BossMatrix() {
                         <div className="h-1 bg-slate-100 rounded-full overflow-hidden">
                           <div className="h-full bg-primary w-[75%]" />
                         </div>
-                        <p className="text-[9px] text-slate-400 uppercase font-bold tracking-widest text-center group-hover:text-primary transition-colors">Inspect Division <ChevronRight className="inline-block w-3 h-3 ml-1" /></p>
+                        <p className="text-[9px] text-slate-400 uppercase font-bold tracking-widest text-center group-hover:text-primary transition-colors flex items-center justify-center">
+                          Open Division <ChevronRight className="w-3 h-3 ml-1" />
+                        </p>
                       </div>
                     </CardContent>
                   </Card>
@@ -236,8 +237,8 @@ function BossMatrix() {
           <Card className="bg-white border-slate-100 professional-shadow">
             <CardHeader className="border-b border-slate-50 p-8 flex flex-row items-center justify-between">
               <div>
-                <CardTitle className="text-xl font-bold text-slate-900 uppercase italic">Anomaly Feed</CardTitle>
-                <CardDescription>Critical events requiring immediate review.</CardDescription>
+                <CardTitle className="text-xl font-bold text-slate-900 uppercase italic">Recent Alerts</CardTitle>
+                <CardDescription>Recent events requiring management review.</CardDescription>
               </div>
               <Activity className="w-8 h-8 text-primary/10" />
             </CardHeader>
@@ -245,20 +246,19 @@ function BossMatrix() {
           </Card>
         </div>
 
-        {/* Executive Overrides */}
         <div className="space-y-8">
           <Card className="bg-slate-900 text-white p-8 space-y-6">
             <div className="flex items-center gap-3">
               <ShieldCheck className="w-6 h-6 text-primary" />
-              <h3 className="text-[10px] font-bold uppercase tracking-[0.3em]">Corporate Overrides</h3>
+              <h3 className="text-[10px] font-bold uppercase tracking-[0.3em]">Management Overrides</h3>
             </div>
             <div className="space-y-4">
-              <Button className="w-full bg-primary hover:bg-primary/90 text-[10px] font-bold uppercase tracking-widest h-12">System Reset</Button>
-              <Button variant="outline" className="w-full border-white/10 text-white hover:bg-white/5 text-[10px] font-bold uppercase tracking-widest h-12">Staff Broadcast</Button>
-              <Button variant="outline" className="w-full border-white/10 text-white hover:bg-white/5 text-[10px] font-bold uppercase tracking-widest h-12">Emergency Lockout</Button>
+              <Button className="w-full bg-primary hover:bg-primary/90 text-[10px] font-bold uppercase tracking-widest h-12">Global System Purge</Button>
+              <Button variant="outline" className="w-full border-white/10 text-white hover:bg-white/5 text-[10px] font-bold uppercase tracking-widest h-12">Broadcast Staff Memo</Button>
+              <Button variant="outline" className="w-full border-white/10 text-white hover:bg-white/5 text-[10px] font-bold uppercase tracking-widest h-12">Lock All POS Nodes</Button>
             </div>
             <p className="text-[9px] text-white/40 italic leading-relaxed text-center uppercase tracking-widest">
-              Executive actions bypass all queues and are logged globally.
+              Executive actions bypass all queues and are logged.
             </p>
           </Card>
 
@@ -266,7 +266,7 @@ function BossMatrix() {
             <h3 className="text-[10px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-8 font-code">System Health</h3>
             <div className="space-y-6">
               {[
-                { label: "Active Nodes", value: "6/6", color: "text-emerald-500" },
+                { label: "Active Divisions", value: "6/6", color: "text-emerald-500" },
                 { label: "Total Staff", value: "128", color: "text-slate-900" },
                 { label: "Pending Approvals", value: "14", color: "text-primary" },
               ].map(stat => (

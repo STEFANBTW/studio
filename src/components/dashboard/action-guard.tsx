@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -26,7 +25,7 @@ interface ActionGuardProps extends ButtonProps {
 export function ActionGuard({ 
   sensitivity = 'low', 
   actionLabel, 
-  description = "Standard operational adjustment",
+  description = "Standard operational change",
   onExecute, 
   oldValue,
   newValue,
@@ -49,8 +48,8 @@ export function ActionGuard({
     if (hasPermission || isBoss) {
       if (onExecute) onExecute();
       toast({
-        title: isBoss ? "God Mode Override" : "Authority Verified",
-        description: `${actionLabel} executed successfully.`,
+        title: "Action Approved",
+        description: `${actionLabel} has been updated.`,
       });
       setStatus('completed');
     } else {
@@ -68,8 +67,8 @@ export function ActionGuard({
       });
 
       toast({
-        title: "Proposal Routed",
-        description: `Request for "${actionLabel}" sent to the ${targetRole.replace('admin_', '')}.`,
+        title: "Request Sent",
+        description: `Your request for "${actionLabel}" has been sent for approval.`,
       });
       setStatus('completed');
     }
@@ -108,18 +107,18 @@ export function ActionGuard({
               <ShieldAlert className="w-3.5 h-3.5 mr-2" />
             )}
             
-            {status === 'processing' ? "Working..." : 
-             status === 'completed' ? (hasPermission || isBoss ? "Executed" : "Proposed") : 
-             isBoss ? `Override: ${actionLabel}` :
-             !hasPermission ? `Propose: ${actionLabel}` : children || actionLabel}
+            {status === 'processing' ? "Saving..." : 
+             status === 'completed' ? (hasPermission || isBoss ? "Updated" : "Requested") : 
+             isBoss ? `Update: ${actionLabel}` :
+             !hasPermission ? `Request: ${actionLabel}` : children || actionLabel}
           </Button>
         </TooltipTrigger>
         <TooltipContent className="bg-slate-900 border-white/10 text-[10px] font-medium p-2 text-white">
           {isBoss 
-            ? "Executive bypass active. No proposal required."
+            ? "Administrator bypass. Changes apply immediately."
             : hasPermission 
-            ? "Your tier allows for instant execution." 
-            : `Insufficient clearance. Will route to ${currentUser?.role === 'admin_staff' ? 'Head' : 'CEO'}.`}
+            ? "You have permission to make this change." 
+            : `Approval required. Sending to ${currentUser?.role === 'admin_staff' ? 'Head' : 'Manager'}.`}
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
