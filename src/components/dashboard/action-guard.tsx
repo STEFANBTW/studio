@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -25,7 +26,7 @@ interface ActionGuardProps extends ButtonProps {
 export function ActionGuard({ 
   sensitivity = 'low', 
   actionLabel, 
-  description = "Standard operational change",
+  description = "Standard operational update",
   onExecute, 
   oldValue,
   newValue,
@@ -33,7 +34,7 @@ export function ActionGuard({
   className,
   ...props 
 }: ActionGuardProps) {
-  const { currentUser, canExecuteLocally, createRequest } = useRoles();
+  const { currentUser, canExecuteLocally, createRequest, addAuditLog } = useRoles();
   const [status, setStatus] = useState<'idle' | 'processing' | 'completed'>('idle');
 
   const isBoss = currentUser?.role === 'admin_boss';
@@ -47,8 +48,24 @@ export function ActionGuard({
 
     if (hasPermission || isBoss) {
       if (onExecute) onExecute();
+      
+      // Auto-Log if it's an instant update
+      if (oldValue && newValue) {
+        addAuditLog({
+          itemName: actionLabel,
+          oldValue,
+          newValue,
+          staffName: currentUser.name,
+          staffRole: currentUser.role === 'admin_boss' ? 'Director' : currentUser.role === 'admin_head' ? 'Manager' : 'Staff',
+          approverName: currentUser.name,
+          approverRole: currentUser.role === 'admin_boss' ? 'Director' : currentUser.role === 'admin_head' ? 'Manager' : 'Staff',
+          reason: description,
+          division: currentUser.division
+        });
+      }
+
       toast({
-        title: "Action Approved",
+        title: "Update Authorized",
         description: `${actionLabel} has been updated.`,
       });
       setStatus('completed');
@@ -68,7 +85,7 @@ export function ActionGuard({
 
       toast({
         title: "Request Sent",
-        description: `Your request for "${actionLabel}" has been sent for approval.`,
+        description: `Approval for "${actionLabel}" has been requested.`,
       });
       setStatus('completed');
     }
@@ -108,17 +125,17 @@ export function ActionGuard({
             )}
             
             {status === 'processing' ? "Saving..." : 
-             status === 'completed' ? (hasPermission || isBoss ? "Updated" : "Requested") : 
-             isBoss ? `Update: ${actionLabel}` :
-             !hasPermission ? `Request: ${actionLabel}` : children || actionLabel}
+             status === 'completed' ? (hasPermission || isBoss ? "Authorized" : "Requested") : 
+             isBoss ? `Direct Update` :
+             !hasPermission ? `Request Update` : children || actionLabel}
           </Button>
         </TooltipTrigger>
         <TooltipContent className="bg-slate-900 border-white/10 text-[10px] font-medium p-2 text-white">
           {isBoss 
-            ? "Administrator bypass. Changes apply immediately."
+            ? "Director bypass. Changes applied instantly."
             : hasPermission 
-            ? "You have permission to make this change." 
-            : `Approval required. Sending to ${currentUser?.role === 'admin_staff' ? 'Head' : 'Manager'}.`}
+            ? "You have local authority for this action." 
+            : `Approval required from your ${currentUser?.role === 'admin_staff' ? 'Manager' : 'Director'}.`}
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

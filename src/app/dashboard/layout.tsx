@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useMemo } from "react";
@@ -39,7 +40,8 @@ import {
   BarChart3,
   Box,
   Cpu,
-  ShoppingCart
+  ShoppingCart,
+  History
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -68,34 +70,34 @@ const divisionIcons: Record<string, any> = {
 
 const divisionModules: Record<string, any[]> = {
   bakery: [
-    { id: 'production', label: 'Baking Status', icon: Timer },
+    { id: 'production', label: 'Baking Queue', icon: Timer },
     { id: 'catalog', label: 'Pastry Menu', icon: ShoppingBasket },
     { id: 'configurator', label: 'Cake Orders', icon: Palette },
   ],
   dining: [
-    { id: 'menu', label: 'Menu List', icon: ChefHat },
-    { id: 'sommelier', label: 'Wine List', icon: WineIcon },
-    { id: 'reservations', label: 'Tables', icon: Calendar },
+    { id: 'menu', label: 'Menu Manager', icon: ChefHat },
+    { id: 'sommelier', label: 'Wine Vault', icon: WineIcon },
+    { id: 'reservations', label: 'Seating Map', icon: Calendar },
   ],
   games: [
-    { id: 'hardware', label: 'Rig Map', icon: Monitor },
-    { id: 'tournament', label: 'Matches', icon: Trophy },
-    { id: 'library', label: 'Game List', icon: Gamepad2 },
+    { id: 'hardware', label: 'Hardware Map', icon: Monitor },
+    { id: 'tournament', label: 'Match Schedule', icon: Trophy },
+    { id: 'library', label: 'Game Catalog', icon: Gamepad2 },
   ],
   lounge: [
-    { id: 'lab', label: 'Drink Lab', icon: Zap },
+    { id: 'lab', label: 'Mixology Lab', icon: Zap },
     { id: 'menu', label: 'Bar Menu', icon: WineIcon },
-    { id: 'bookings', label: 'VIP Guests', icon: Users },
+    { id: 'bookings', label: 'Guest List', icon: Users },
   ],
   market: [
-    { id: 'inventory', label: 'Stock List', icon: Box },
-    { id: 'ai', label: 'AI Helper', icon: Cpu },
+    { id: 'inventory', label: 'Stock Master', icon: Box },
+    { id: 'ai', label: 'AI Analytics', icon: Cpu },
     { id: 'wholesale', label: 'Bulk Orders', icon: ShoppingCart },
   ],
   water: [
-    { id: 'quality', label: 'Quality Check', icon: ShieldCheck },
-    { id: 'logistics', label: 'Deliveries', icon: Truck },
-    { id: 'impact', label: 'Social Stats', icon: BarChart3 },
+    { id: 'quality', label: 'Purity Reports', icon: ShieldCheck },
+    { id: 'logistics', label: 'Fleet Status', icon: Truck },
+    { id: 'impact', label: 'Social Metrics', icon: BarChart3 },
   ],
 };
 
@@ -159,7 +161,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <ShieldCheck className="w-5 h-5 text-white" />
               </div>
               <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-                <h1 className="text-lg font-bold tracking-tight text-slate-900 leading-none">ORIENT</h1>
+                <h1 className="text-lg font-bold tracking-tight text-slate-900 leading-none uppercase italic">ORIENT</h1>
                 <p className="text-[9px] text-primary font-bold uppercase tracking-[0.2em] mt-1">Management Portal</p>
               </div>
             </div>
@@ -168,7 +170,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <SidebarContent className="px-2 md:px-4">
             <SidebarGroup>
               <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-2 group-data-[collapsible=icon]:hidden">
-                Overview
+                General
               </SidebarGroupLabel>
               <SidebarMenu>
                 <SidebarMenuItem>
@@ -187,7 +189,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     <SidebarMenuButton asChild isActive={pathname === '/dashboard/inbox'} className="h-11 rounded-lg mb-1 data-[active=true]:bg-primary data-[active=true]:text-white">
                       <Link href="/dashboard/inbox" className="flex items-center gap-3 px-3">
                         <Inbox className="w-4 h-4" />
-                        <span className="font-bold text-[10px] uppercase tracking-widest group-data-[collapsible=icon]:hidden">Approvals</span>
+                        <span className="font-bold text-[10px] uppercase tracking-widest group-data-[collapsible=icon]:hidden">Authorizations</span>
                         {pendingCount > 0 && (
                           <Badge className="ml-auto bg-primary-foreground text-primary text-[8px] h-4 min-w-[1rem] px-1 border-none font-bold group-data-[collapsible=icon]:hidden">
                             {pendingCount}
@@ -197,13 +199,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 )}
+
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild isActive={pathname === '/dashboard/logs'} className="h-11 rounded-lg mb-1 data-[active=true]:bg-primary data-[active=true]:text-white">
+                    <Link href="/dashboard/logs" className="flex items-center gap-3 px-3">
+                      <History className="w-4 h-4" />
+                      <span className="font-bold text-[10px] uppercase tracking-widest group-data-[collapsible=icon]:hidden">Update History</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroup>
 
             {activeDivisionContext && divisionModules[activeDivisionContext] && (
               <SidebarGroup className="mt-4">
                 <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-primary mb-2 group-data-[collapsible=icon]:hidden">
-                  {activeDivisionContext.toUpperCase()} MENU
+                  Operational Menu
                 </SidebarGroupLabel>
                 <SidebarMenu>
                   {divisionModules[activeDivisionContext].map((module) => (
@@ -228,7 +239,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             {isBoss && (
               <SidebarGroup className="mt-4">
                 <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-2 group-data-[collapsible=icon]:hidden">
-                  View Divisions
+                  Node Inspection
                 </SidebarGroupLabel>
                 <SidebarMenu>
                   {['bakery', 'dining', 'games', 'lounge', 'market', 'water'].map((div) => {
@@ -264,13 +275,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
                     <span className="text-[10px] font-bold text-slate-900 truncate uppercase tracking-tight">{currentUser.name}</span>
                     <span className="text-[8px] text-slate-500 uppercase font-bold tracking-widest truncate">
-                      {currentUser.role.split('_')[1]}
+                      {currentUser.role === 'admin_boss' ? 'Director' : currentUser.role === 'admin_head' ? 'Manager' : 'Staff'}
                     </span>
                   </div>
                 </div>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel className="text-[10px] uppercase font-bold tracking-widest">Profile</DropdownMenuLabel>
+                <DropdownMenuLabel className="text-[10px] uppercase font-bold tracking-widest">Personnel Profile</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem 
                   onClick={handleLogout}
@@ -289,10 +300,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <SidebarTrigger className="text-slate-400 hover:text-primary h-9 w-9 border border-slate-200 rounded-lg shrink-0" />
               <div className="h-5 w-px bg-slate-200 hidden sm:block" />
               <div className="min-w-0">
-                <h2 className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.3em] leading-none mb-1 hidden xs:block">Status</h2>
+                <h2 className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.3em] leading-none mb-1 hidden xs:block">Personnel Status</h2>
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] font-bold text-slate-900 tracking-widest uppercase italic truncate max-w-[120px] xs:max-w-none">
-                    {isBoss ? "Global System Online" : `Node: ${currentUser.division.toUpperCase()}`}
+                    {isBoss ? "Global System Online" : `Division Node: ${currentUser.division.toUpperCase()}`}
                   </span>
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                 </div>
@@ -301,7 +312,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
             <div className="flex items-center gap-4">
               <Badge variant="outline" className="border-slate-200 text-[8px] tracking-widest uppercase bg-slate-50 px-3 py-1 text-slate-500 font-bold hidden sm:flex shrink-0">
-                Tier 0{isBoss ? '1' : currentUser.role === 'admin_head' ? '2' : '3'}
+                Clearance Tier 0{isBoss ? '1' : currentUser.role === 'admin_head' ? '2' : '3'}
               </Badge>
             </div>
           </header>

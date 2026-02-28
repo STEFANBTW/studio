@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
@@ -28,6 +29,20 @@ export interface ApprovalRequest {
   oldValue?: string;
   newValue?: string;
   payload?: any;
+}
+
+export interface AuditLog {
+  id: string;
+  timestamp: string;
+  itemName: string;
+  oldValue: string;
+  newValue: string;
+  staffName: string;
+  staffRole: string;
+  approverName: string;
+  approverRole: string;
+  reason: string;
+  division: DivisionId;
 }
 
 export interface MenuItem {
@@ -89,7 +104,9 @@ interface RoleContextType {
   currentUser: UserProfile | null;
   setCurrentUser: (user: UserProfile | null) => void;
   requests: ApprovalRequest[];
+  auditLogs: AuditLog[];
   createRequest: (request: Omit<ApprovalRequest, 'id' | 'timestamp' | 'status'>) => void;
+  addAuditLog: (log: Omit<AuditLog, 'id' | 'timestamp'>) => void;
   updateRequestStatus: (id: string, status: 'approved' | 'declined', reason?: string) => void;
   activeDivisionView: DivisionId;
   setActiveDivisionView: (division: DivisionId) => void;
@@ -134,6 +151,39 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   const [activeDivisionView, setActiveDivisionView] = useState<DivisionId>('global');
   const [activeModule, setActiveModule] = useState<string>('');
   const [requests, setRequests] = useState<ApprovalRequest[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+
+  // Initial Mock Audit Logs
+  useEffect(() => {
+    setAuditLogs([
+      {
+        id: 'LOG-001',
+        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
+        itemName: 'Raspberry Velvet Cake',
+        oldValue: '₦40,000',
+        newValue: '₦45,000',
+        staffName: 'Ahmed Lawal',
+        staffRole: 'Staff',
+        approverName: 'Chef Tunde',
+        approverRole: 'Manager',
+        reason: 'Increased ingredient costs',
+        division: 'bakery'
+      },
+      {
+        id: 'LOG-002',
+        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString(),
+        itemName: 'Dom Perignon',
+        oldValue: '₦220,000',
+        newValue: '₦250,000',
+        staffName: 'Elena Rossi',
+        staffRole: 'Staff',
+        approverName: 'Femi Kuti',
+        approverRole: 'Manager',
+        reason: 'Vintage scarcity adjustment',
+        division: 'lounge'
+      }
+    ]);
+  }, []);
 
   // Dining
   const [diningMenu] = useState<MenuItem[]>([
@@ -184,7 +234,30 @@ export function RoleProvider({ children }: { children: ReactNode }) {
     setRequests(prev => [newRequest, ...prev]);
   };
 
+  const addAuditLog = (log: Omit<AuditLog, 'id' | 'timestamp'>) => {
+    const newLog: AuditLog = {
+      ...log,
+      id: `LOG-${Math.floor(Math.random() * 100000)}`,
+      timestamp: new Date().toISOString(),
+    };
+    setAuditLogs(prev => [newLog, ...prev]);
+  };
+
   const updateRequestStatus = (id: string, status: 'approved' | 'declined', reason?: string) => {
+    const request = requests.find(r => r.id === id);
+    if (status === 'approved' && request && request.oldValue && request.newValue) {
+      addAuditLog({
+        itemName: request.actionLabel,
+        oldValue: request.oldValue,
+        newValue: request.newValue,
+        staffName: request.requesterName,
+        staffRole: 'Staff',
+        approverName: currentUser?.name || 'Manager',
+        approverRole: currentUser?.role === 'admin_boss' ? 'Director' : 'Manager',
+        reason: request.description,
+        division: request.division
+      });
+    }
     setRequests(prev => prev.map(r => r.id === id ? { ...r, status, declineReason: reason } : r));
   };
 
@@ -197,7 +270,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
 
   return (
     <RoleContext.Provider value={{ 
-      currentUser, setCurrentUser, requests, createRequest, updateRequestStatus,
+      currentUser, setCurrentUser, requests, auditLogs, createRequest, addAuditLog, updateRequestStatus,
       activeDivisionView, setActiveDivisionView, activeModule, setActiveModule, canExecuteLocally,
       diningMenu, loungeMenu, labDrinks, vipBookings, waterLogs, skus,
       tournaments, hardwareRigs, sommelierList
