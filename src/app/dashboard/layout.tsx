@@ -1,6 +1,7 @@
 
 'use client';
 
+import React, { useEffect } from "react";
 import { 
   SidebarProvider, 
   Sidebar, 
@@ -63,8 +64,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
   const router = useRouter();
 
+  useEffect(() => {
+    if (!currentUser) {
+      router.push('/login');
+    }
+  }, [currentUser, router]);
+
   if (!currentUser) {
-    if (typeof window !== 'undefined') router.push('/login');
     return null;
   }
 

@@ -5,6 +5,7 @@ import { useRoles } from "@/context/role-context";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 import { ActionGuard } from "@/components/dashboard/action-guard";
 import { RequestStatusTable } from "@/components/dashboard/request-status";
 import { ActivityFeed } from "@/components/dashboard/activity-feed";
