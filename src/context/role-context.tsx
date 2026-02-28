@@ -34,44 +34,56 @@ export interface ApprovalRequest {
 export interface MenuItem {
   id: string;
   name: string;
-  category: 'Traditional' | 'Continental' | 'Dessert' | 'Drinks';
+  category: string;
   price: number;
   description: string;
-  ingredients: string[];
+  ingredients?: string[];
   isAvailable: boolean;
-  isChefSpecial: boolean;
+  isChefSpecial?: boolean;
   imageUrl: string;
   status: 'live' | 'staged';
+  isNew?: boolean;
 }
 
-export interface WineItem {
+export interface LabDrink {
   id: string;
   name: string;
-  year: number;
-  region: string;
-  notes: string;
-  priceGlass: number;
-  priceBottle: number;
-  isFeatured: boolean;
+  status: 'testing' | 'featured' | 'retired';
+  teaserText: string;
+  visualizerSettings: {
+    themeColor: string;
+    animationSpeed: 'slow' | 'pulse' | 'rapid';
+    backgroundVideoUrl: string;
+  };
 }
 
-export interface Tournament {
+export interface VIPBooking {
   id: string;
-  title: string;
-  prizePool: number;
-  entryFee: number;
-  startDate: string;
-  maxParticipants: number;
-  currentRegistrations: number;
-  status: 'draft' | 'pending' | 'live';
+  customerName: string;
+  tableId: string;
+  date: string;
+  partySize: number;
+  status: 'pending' | 'approved' | 'rejected';
 }
 
-export interface HardwareRig {
+export interface WaterLog {
   id: string;
-  type: string;
-  status: 'available' | 'maintenance' | 'occupied';
-  health: number;
-  hourlyRate: number;
+  date: string;
+  ph: number;
+  tds: number;
+  status: 'nominal' | 'alert' | 'critical';
+}
+
+export interface SKUItem {
+  id: string;
+  sku: string;
+  name: string;
+  brand: string;
+  category: 'Produce' | 'Pantry' | 'Beverages' | 'Household' | 'Imported';
+  price: number;
+  stock: number;
+  isBOGOF: boolean;
+  isUnder5: boolean;
 }
 
 interface RoleContextType {
@@ -84,14 +96,17 @@ interface RoleContextType {
   setActiveDivisionView: (division: DivisionId) => void;
   canExecuteLocally: (sensitivity: 'low' | 'high') => boolean;
   
-  // Dining State
+  // Division States
   diningMenu: MenuItem[];
-  setDiningMenu: React.Dispatch<React.SetStateAction<MenuItem[]>>;
-  sommelierList: WineItem[];
+  loungeMenu: MenuItem[];
+  labDrinks: LabDrink[];
+  vipBookings: VIPBooking[];
+  waterLogs: WaterLog[];
+  skus: SKUItem[];
   
-  // Games State
-  tournaments: Tournament[];
-  hardwareRigs: HardwareRig[];
+  tournaments: any[];
+  hardwareRigs: any[];
+  sommelierList: any[];
 }
 
 const RoleContext = createContext<RoleContextType | undefined>(undefined);
@@ -116,37 +131,41 @@ export const MOCK_PERSONAS: UserProfile[] = [
 export function RoleProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [activeDivisionView, setActiveDivisionView] = useState<DivisionId>('global');
-  
-  // Multi-tier Requests State
   const [requests, setRequests] = useState<ApprovalRequest[]>([]);
 
-  // Dining State
+  // Dining
   const [diningMenu, setDiningMenu] = useState<MenuItem[]>([
-    { id: 'MENU-001', name: 'Pounded Yam & Egusi', category: 'Traditional', price: 12500, description: 'Hand-pounded yam with rich egusi soup and assorted meats.', ingredients: ['Yam', 'Melon Seed', 'Palm Oil', 'Assorted Meat'], isAvailable: true, isChefSpecial: true, imageUrl: 'https://picsum.photos/seed/yam/400/300', status: 'live' },
-    { id: 'MENU-002', name: 'Grilled Sea Bass', category: 'Continental', price: 18900, description: 'Fresh sea bass grilled with lemon butter sauce.', ingredients: ['Sea Bass', 'Lemon', 'Butter', 'Herbs'], isAvailable: true, isChefSpecial: false, imageUrl: 'https://picsum.photos/seed/fish/400/300', status: 'live' },
+    { id: 'MENU-001', name: 'Pounded Yam & Egusi', category: 'Traditional', price: 12500, description: 'Hand-pounded yam with rich egusi soup.', ingredients: ['Yam', 'Melon Seed'], isAvailable: true, imageUrl: 'https://picsum.photos/seed/yam/400/300', status: 'live' },
   ]);
 
-  const [sommelierList] = useState<WineItem[]>([
-    { id: 'WINE-001', name: 'Chateau Margaux', year: 2015, region: 'Bordeaux', notes: 'Elegant with silky tannins and deep berry notes.', priceGlass: 45000, priceBottle: 850000, isFeatured: true },
-    { id: 'WINE-002', name: 'Dom Perignon', year: 2012, region: 'Champagne', notes: 'Luminous and structured with fine bubbles.', priceGlass: 25000, priceBottle: 250000, isFeatured: false },
+  // Lounge
+  const [loungeMenu] = useState<MenuItem[]>([
+    { id: 'L-001', name: 'Dom Perignon', category: 'Bottle Service', price: 250000, description: 'Vintage Champagne.', isAvailable: true, imageUrl: 'https://picsum.photos/seed/lounge1/400/300', status: 'live' },
+  ]);
+  const [labDrinks] = useState<LabDrink[]>([
+    { id: 'LAB-402', name: 'Zobo Infusion v2', status: 'testing', teaserText: 'Hibiscus meets cold nitrogen.', visualizerSettings: { themeColor: '#FF00FF', animationSpeed: 'pulse', backgroundVideoUrl: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHp1eHhkd3R4eHh4eHh4eHh4eHh4JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/3o7TKDkDbIDJieKbVm/giphy.mp4' } }
+  ]);
+  const [vipBookings] = useState<VIPBooking[]>([
+    { id: 'B-001', customerName: 'Chief Okoro', tableId: 'V-04', date: '2024-05-20', partySize: 4, status: 'pending' }
   ]);
 
-  // Games State
-  const [tournaments, setTournaments] = useState<Tournament[]>([
-    { id: 'TOUR-001', title: 'Cyber Odyssey: Lagos Open', prizePool: 50000000, entryFee: 15000, startDate: '2024-05-15', maxParticipants: 128, currentRegistrations: 94, status: 'live' },
+  // Water
+  const [waterLogs] = useState<WaterLog[]>([
+    { id: 'W-001', date: '2024-05-18', ph: 7.2, tds: 125, status: 'nominal' }
   ]);
 
-  const [hardwareRigs] = useState<HardwareRig[]>([
-    { id: 'RIG-01', type: 'VR Predator', status: 'active', health: 98, hourlyRate: 15000 },
-    { id: 'RIG-02', type: 'VR Predator', status: 'active', health: 92, hourlyRate: 15000 },
-    { id: 'RIG-03', type: 'Racing Sim', status: 'occupied', health: 85, hourlyRate: 12000 },
-    { id: 'RIG-04', type: 'Racing Sim', status: 'maintenance', health: 42, hourlyRate: 12000 },
+  // Market
+  const [skus] = useState<SKUItem[]>([
+    { id: 'SKU-001', sku: 'MKT-IMP-902', name: 'Swiss Dark Chocolate', brand: 'Lindt', category: 'Imported', price: 8500, stock: 45, isBOGOF: false, isUnder5: false }
   ]);
+
+  // Others
+  const [sommelierList] = useState([]);
+  const [tournaments] = useState([]);
+  const [hardwareRigs] = useState([]);
 
   useEffect(() => {
-    if (currentUser) {
-      setActiveDivisionView(currentUser.division);
-    }
+    if (currentUser) setActiveDivisionView(currentUser.division);
   }, [currentUser]);
 
   const createRequest = (req: Omit<ApprovalRequest, 'id' | 'timestamp' | 'status'>) => {
@@ -160,16 +179,7 @@ export function RoleProvider({ children }: { children: ReactNode }) {
   };
 
   const updateRequestStatus = (id: string, status: 'approved' | 'declined', reason?: string) => {
-    setRequests(prev => prev.map(r => {
-      if (r.id === id) {
-        // Apply logic changes if approved (e.g. updating menu item in live state)
-        if (status === 'approved' && r.payload) {
-           // Logic to sync staged payload to live would go here
-        }
-        return { ...r, status, declineReason: reason };
-      }
-      return r;
-    }));
+    setRequests(prev => prev.map(r => r.id === id ? { ...r, status, declineReason: reason } : r));
   };
 
   const canExecuteLocally = (sensitivity: 'low' | 'high') => {
@@ -181,19 +191,10 @@ export function RoleProvider({ children }: { children: ReactNode }) {
 
   return (
     <RoleContext.Provider value={{ 
-      currentUser, 
-      setCurrentUser, 
-      requests, 
-      createRequest, 
-      updateRequestStatus,
-      activeDivisionView,
-      setActiveDivisionView,
-      canExecuteLocally,
-      diningMenu,
-      setDiningMenu,
-      sommelierList,
-      tournaments,
-      hardwareRigs
+      currentUser, setCurrentUser, requests, createRequest, updateRequestStatus,
+      activeDivisionView, setActiveDivisionView, canExecuteLocally,
+      diningMenu, loungeMenu, labDrinks, vipBookings, waterLogs, skus,
+      tournaments, hardwareRigs, sommelierList
     }}>
       {children}
     </RoleContext.Provider>
@@ -202,8 +203,6 @@ export function RoleProvider({ children }: { children: ReactNode }) {
 
 export function useRoles() {
   const context = useContext(RoleContext);
-  if (context === undefined) {
-    throw new Error('useRoles must be used within a RoleProvider');
-  }
+  if (!context) throw new Error('useRoles must be used within a RoleProvider');
   return context;
 }

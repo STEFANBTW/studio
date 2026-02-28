@@ -8,18 +8,17 @@ import {
   Zap, 
   CheckCircle2, 
   XCircle, 
-  Utensils, 
   Trophy, 
-  ArrowRight,
   ShieldAlert,
   Layers,
-  ShoppingBag
+  GlassWater,
+  Droplets,
+  Tag
 } from "lucide-react";
-import { MenuItem, Tournament } from "@/context/role-context";
 
 interface LivePreviewProps {
   item: any;
-  division: 'dining' | 'games' | 'bakery' | 'market';
+  division: 'dining' | 'games' | 'bakery' | 'market' | 'lounge' | 'water';
   isHOD: boolean;
   onApprove?: () => void;
   onReject?: () => void;
@@ -32,8 +31,17 @@ export function LivePreview({ item, division, isHOD, onApprove, onReject }: Live
     <div className="h-full flex flex-col bg-white">
       {/* Visual Header */}
       <div className="aspect-video bg-slate-900 relative overflow-hidden">
-        {item.imageUrl ? (
-          <img src={item.imageUrl} className="object-cover w-full h-full opacity-60" alt="Preview" />
+        {item.imageUrl || item.visualizerSettings?.backgroundVideoUrl ? (
+          division === 'lounge' && item.visualizerSettings ? (
+            <video 
+              autoPlay loop muted 
+              className="absolute inset-0 w-full h-full object-cover opacity-40"
+            >
+              <source src={item.visualizerSettings.backgroundVideoUrl} type="video/mp4" />
+            </video>
+          ) : (
+            <img src={item.imageUrl} className="object-cover w-full h-full opacity-60" alt="Preview" />
+          )
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
             <Layers className="w-12 h-12 text-slate-700" />
@@ -45,65 +53,60 @@ export function LivePreview({ item, division, isHOD, onApprove, onReject }: Live
             Preview Mode: {item.status?.toUpperCase() || 'STAGED'}
           </Badge>
           <h4 className="text-2xl font-bold text-white tracking-tighter italic font-headline">
-            {item.name || item.title}
+            {item.name || item.title || item.sku}
           </h4>
         </div>
       </div>
 
       <ScrollArea className="flex-1 p-6">
         <div className="space-y-6">
-          {/* Content Specific Rendering */}
-          {division === 'dining' && (
+          {division === 'lounge' && (
             <div className="space-y-4">
-              <div className="flex justify-between items-end border-b border-slate-100 pb-4">
-                <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Price Point</p>
-                  <p className="text-2xl font-bold text-slate-900 font-code">₦{item.price?.toLocaleString()}</p>
+              <div className="p-4 rounded-xl border border-slate-100 bg-slate-50">
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Atmosphere Config</p>
+                <div className="flex items-center gap-4">
+                  <div className="w-4 h-4 rounded-full" style={{ backgroundColor: item.visualizerSettings?.themeColor }} />
+                  <span className="text-xs font-bold text-slate-900 uppercase">{item.visualizerSettings?.animationSpeed} Sync</span>
                 </div>
-                <Badge variant="outline" className="text-[10px] uppercase font-bold text-emerald-600 border-emerald-500/20 bg-emerald-50/50 px-3">
-                  Live on Site
-                </Badge>
               </div>
-              <div className="space-y-2">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Description</p>
-                <p className="text-xs text-slate-600 leading-relaxed italic">"{item.description}"</p>
+              <p className="text-xs text-slate-600 leading-relaxed italic">"{item.teaserText || item.description}"</p>
+            </div>
+          )}
+
+          {division === 'market' && (
+            <div className="space-y-4">
+              <div className="flex justify-between items-center border-b pb-4">
+                <span className="text-sm font-bold text-slate-900">Price Point</span>
+                <span className="text-lg font-code font-bold text-primary">₦{item.price?.toLocaleString()}</span>
               </div>
-              <div className="space-y-2">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Ingredients</p>
-                <div className="flex flex-wrap gap-2">
-                  {item.ingredients?.map((ing: string) => (
-                    <Badge key={ing} variant="secondary" className="bg-slate-100 text-[8px] uppercase font-bold text-slate-600">
-                      {ing}
-                    </Badge>
-                  ))}
+              <div className="grid grid-cols-2 gap-2">
+                <Badge variant="outline" className="justify-center py-2">{item.isBOGOF ? 'BOGOF Active' : 'No Promo'}</Badge>
+                <Badge variant="outline" className="justify-center py-2">{item.isUnder5 ? 'Under $5' : 'Standard'}</Badge>
+              </div>
+            </div>
+          )}
+
+          {division === 'water' && (
+            <div className="space-y-4">
+              <div className="p-4 bg-sky-50 border border-sky-100 rounded-2xl">
+                <div className="flex items-center gap-3 mb-2">
+                  <Droplets className="w-4 h-4 text-sky-500" />
+                  <p className="text-[10px] font-bold text-sky-600 uppercase tracking-widest">Purity Report</p>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-[8px] text-slate-400 uppercase">pH Level</p>
+                    <p className="text-xl font-bold font-code">{item.ph}</p>
+                  </div>
+                  <div>
+                    <p className="text-[8px] text-slate-400 uppercase">TDS (ppm)</p>
+                    <p className="text-xl font-bold font-code">{item.tds}</p>
+                  </div>
                 </div>
               </div>
             </div>
           )}
 
-          {division === 'games' && (
-            <div className="space-y-4">
-              <div className="p-4 bg-primary/5 border border-primary/10 rounded-2xl space-y-4">
-                <div className="flex items-center gap-3">
-                  <Trophy className="w-5 h-5 text-primary" />
-                  <p className="text-sm font-bold text-slate-900 uppercase tracking-widest">Sanctioned Prize</p>
-                </div>
-                <p className="text-4xl font-bold text-slate-900 font-code">₦{(item.prizePool / 1000000).toFixed(1)}M</p>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="p-4 border border-slate-100 rounded-xl">
-                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Cap</p>
-                  <p className="text-sm font-bold text-slate-900">{item.maxParticipants} Pilots</p>
-                </div>
-                <div className="p-4 border border-slate-100 rounded-xl">
-                  <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Entry</p>
-                  <p className="text-sm font-bold text-slate-900 font-code">₦{item.entryFee?.toLocaleString()}</p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Governance Notice */}
           <div className="p-4 bg-slate-50 border border-slate-100 rounded-xl flex gap-3">
             <ShieldAlert className="w-4 h-4 text-slate-400 shrink-0" />
             <p className="text-[9px] text-slate-500 font-bold uppercase tracking-widest leading-relaxed italic">
@@ -113,8 +116,7 @@ export function LivePreview({ item, division, isHOD, onApprove, onReject }: Live
         </div>
       </ScrollArea>
 
-      {/* Authority Actions */}
-      {isHOD && item.status !== 'live' && (
+      {isHOD && (
         <div className="p-6 border-t border-slate-100 bg-white flex items-center gap-3 sticky bottom-0 z-10">
           <Button 
             variant="ghost" 
@@ -129,12 +131,6 @@ export function LivePreview({ item, division, isHOD, onApprove, onReject }: Live
           >
             <CheckCircle2 className="w-4 h-4 mr-2" /> Approve & Publish
           </Button>
-        </div>
-      )}
-
-      {!isHOD && item.status !== 'live' && (
-        <div className="p-6 border-t border-slate-100 bg-slate-50 text-center">
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Awaiting HOD Sanction</p>
         </div>
       )}
     </div>
