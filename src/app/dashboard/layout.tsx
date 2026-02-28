@@ -28,8 +28,6 @@ import {
   ChevronRight,
   Globe,
   Users,
-  Package,
-  Activity,
   Timer,
   ShoppingBasket,
   Palette,
@@ -38,9 +36,7 @@ import {
   Monitor,
   Trophy,
   Zap,
-  Sparkles,
   Truck,
-  FileText,
   BarChart3,
   Box,
   Cpu,
@@ -48,7 +44,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useRoles, type DivisionId } from "@/context/role-context";
+import { useRoles } from "@/context/role-context";
 import { Toaster } from "@/components/ui/toaster";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { 
@@ -115,7 +111,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
   }, [currentUser, router]);
 
-  // Automatically select the first module if none is active when viewing a division
   useEffect(() => {
     const parts = pathname.split('/');
     const currentDiv = parts[2];
@@ -197,7 +192,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </SidebarMenu>
             </SidebarGroup>
 
-            {/* Division-Specific Modules */}
             {currentViewingDivision && divisionModules[currentViewingDivision] && (
               <SidebarGroup className="mt-4">
                 <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-primary mb-2">
@@ -223,31 +217,33 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </SidebarGroup>
             )}
 
-            <SidebarGroup className="mt-4">
-              <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-2">
-                {isBoss ? "Node Inspection" : "My Division"}
-              </SidebarGroupLabel>
-              <SidebarMenu>
-                {(isBoss ? ['bakery', 'dining', 'games', 'lounge', 'market', 'water'] : [currentUser.division]).map((div) => {
-                  const Icon = divisionIcons[div as string];
-                  const href = `/dashboard/${div}`;
-                  return (
-                    <SidebarMenuItem key={div}>
-                      <SidebarMenuButton 
-                        asChild
-                        isActive={pathname === href}
-                        className="h-9 rounded-lg mb-0.5 data-[active=true]:bg-slate-200 data-[active=true]:text-slate-900"
-                      >
-                        <Link href={href} className="flex items-center gap-3 px-3 w-full">
-                          <Icon className="w-3.5 h-3.5" />
-                          <span className="font-bold text-[9px] uppercase tracking-widest truncate">{div} Division</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroup>
+            {isBoss && (
+              <SidebarGroup className="mt-4">
+                <SidebarGroupLabel className="px-4 text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400 mb-2">
+                  Node Inspection
+                </SidebarGroupLabel>
+                <SidebarMenu>
+                  {['bakery', 'dining', 'games', 'lounge', 'market', 'water'].map((div) => {
+                    const Icon = divisionIcons[div as string];
+                    const href = `/dashboard/${div}`;
+                    return (
+                      <SidebarMenuItem key={div}>
+                        <SidebarMenuButton 
+                          asChild
+                          isActive={pathname === href}
+                          className="h-9 rounded-lg mb-0.5 data-[active=true]:bg-slate-200 data-[active=true]:text-slate-900"
+                        >
+                          <Link href={href} className="flex items-center gap-3 px-3 w-full">
+                            <Icon className="w-3.5 h-3.5" />
+                            <span className="font-bold text-[9px] uppercase tracking-widest truncate">{div} Division</span>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </SidebarGroup>
+            )}
           </SidebarContent>
 
           <div className="mt-auto p-6 border-t border-slate-200 bg-slate-100/50">
